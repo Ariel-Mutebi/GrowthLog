@@ -6,25 +6,25 @@
   "types": "src/index.d.ts",
   "scripts": {
     "build": "tsc -b",
-    "generate": "prisma generate",
-    "reset": "prisma migrate reset",
-    "migrate:dev": "prisma migrate dev",
-    "migrate:deploy": "prisma migrate deploy"
+    "emit": "prisma contract emit",
+    "format": "prisma contract format",
+    "migration:plan": "prisma migration plan",
+    "db:update": "prisma db update",
+    "migrate:deploy": "prisma db migrate"
   },
   "devDependencies": {
     "@growthlog/env": "workspace:*",
-    "prisma": "^8.0.0-rc.45",
+    "prisma": "8.0.0-rc.45",
     "typescript": "^7.1.2"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
-    "pg": "^8.23.1"
+    "@prisma/orm-extension-pgvector": "8.0.0-rc.29",
+    "@prisma/orm-postgres": "8.0.0-rc.29"
   },
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     }
   }
 }

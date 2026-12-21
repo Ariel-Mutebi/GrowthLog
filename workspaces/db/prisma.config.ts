@@ -1,14 +1,16 @@
 import { loadEnv } from '@growthlog/env';
-import type { PrismaConfig } from 'prisma';
+import { definePrismaConfig } from 'prisma/config';
+import { defineConfig as ormConfig } from '@prisma/orm-postgres/config';
+import pgvector from '@prisma/orm-extension-pgvector/control';
 
 const { DATABASE_URL } = loadEnv(['DATABASE_URL']);
 
-export default {
-  schema: 'prisma/schema.prisma',
-  migrations: {
-    path: 'prisma/migrations',
-  },
-  datasource: {
-    url: DATABASE_URL,
-  },
-} satisfies PrismaConfig;
+export default definePrismaConfig({
+  orm: ormConfig({
+    contract: './prisma/contract.prisma',
+    extensions: [pgvector],
+    db: {
+      connection: DATABASE_URL,
+    },
+  }),
+});

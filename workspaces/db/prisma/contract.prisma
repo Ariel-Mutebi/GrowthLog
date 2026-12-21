@@ -1,0 +1,271 @@
+// use prisma-8
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+types {
+  Embedding384 = pgvector.Vector(384)
+}
+
+model User {
+  id                    String                 @id @onCreate(cuid(2))
+  forename              String
+  surname               String
+  username              String                 @unique
+  email                 String                 @unique
+  password              String
+  createdAt             DateTime               @default(now())
+  deletedAt             DateTime?
+  bio                   String?
+  sessionsRevokedAt     DateTime?
+
+  avatar                Avatar?
+  following             Follow[]               @relation("following")
+  followers             Follow[]               @relation("follower")
+  drafts                Draft[]
+  posts                 Post[]
+  likes                 Like[]
+  comments              Comment[]
+  commentLikes          CommentLike[]
+
+  emailVerifiedAt       DateTime?
+  emailVerificationCode EmailVerificationCode?
+  collaborations        Collaborator[]
+  draftThreads          DraftThread[]          @relation("DraftThreadCreator")
+  resolvedDraftThreads  DraftThread[]          @relation("DraftThreadResolver")
+  draftComments         DraftComment[]
+}
+
+model EmailVerificationCode {
+  id        String    @id @onCreate(cuid(2))
+  userId    String    @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hash      String
+  expiresAt DateTime?
+}
+
+model Follow {
+  followerId  String
+  followingId String
+  follower    User   @relation("following", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User   @relation("follower", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+}
+
+model Draft {
+  id            String             @id @onCreate(cuid(2))
+  authorId      String
+  title         String
+  content       Bytes?
+  createdAt     DateTime           @default(now())
+  updatedAt     temporal.UpdatedAt
+  deletedAt     DateTime?
+
+  author        User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  post          Post?
+  images        DraftImage[]
+  collaborators Collaborator[]
+  draftThreads  DraftThread[]
+}
+
+model Post {
+  id           String         @id @onCreate(cuid(2))
+  draftId      String         @unique
+  slug         String         @unique
+  coverImageId String?        @unique
+  title        String
+  hook         String
+  html         String
+  publishedAt  DateTime
+  readingTime  Int
+
+  likes        Like[]
+  comments     Comment[]
+  chunks       PostChunk[]
+  embedding    PostEmbedding?
+  cover        CoverImage?
+  origin       Draft          @relation(fields: [draftId], references: [id], onDelete: Cascade)
+}
+
+model Like {
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([userId, createdAt])
+}
+
+model Comment {
+  id          String             @id @onCreate(cuid(2))
+  postId      String
+  commenterId String
+  text        String
+  parentId    String?
+  createdAt   DateTime           @default(now())
+  updatedAt   temporal.UpdatedAt
+  deletedAt   DateTime?
+
+  likes       CommentLike[]
+  post        Post               @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commenter   User               @relation(fields: [commenterId], references: [id], onDelete: Cascade)
+  parent      Comment?           @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies     Comment[]          @relation("Replies")
+
+  @@index([postId, parentId, createdAt])
+  @@index([parentId, createdAt])
+}
+
+model CommentLike {
+  userId    String
+  commentId String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@id([userId, commentId])
+  @@index([commentId])
+}
+
+enum CollaboratorRole {
+  READER
+  COMMENTER
+  EDITOR
+}
+
+model Collaborator {
+  draftId   String
+  userId    String
+  role      CollaboratorRole
+  createdAt DateTime           @default(now())
+  updatedAt temporal.UpdatedAt
+
+  post      Draft              @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([draftId, userId])
+  @@index([userId])
+}
+
+model DraftThread {
+  id           String         @id @onCreate(cuid(2))
+  draftId      String
+  creatorId    String
+  /// Yjs relative positions (JSON form) marking the start and end of the highlight.
+  anchorStart  Jsonb
+  anchorEnd    Jsonb
+  /// Highlighted text at creation, shown if the range is later deleted.
+  quotedText   String
+  resolvedAt   DateTime?
+  resolvedById String?
+  createdAt    DateTime       @default(now())
+
+  draft        Draft          @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  creator      User           @relation("DraftThreadCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  resolvedBy   User?          @relation("DraftThreadResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  comments     DraftComment[]
+
+  @@index([draftId, resolvedAt])
+}
+
+model DraftComment {
+  id          String             @id @onCreate(cuid(2))
+  threadId    String
+  commenterId String
+  text        String
+  createdAt   DateTime           @default(now())
+  updatedAt   temporal.UpdatedAt
+  deletedAt   DateTime?
+
+  thread      DraftThread        @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  commenter   User               @relation(fields: [commenterId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+}
+
+enum ImageStatus {
+  PENDING
+  UPLOADED
+  FAILED
+}
+
+model Image {
+  id         String             @id @onCreate(cuid(2))
+  key        String
+  mimeType   String
+  sizeBytes  Int
+  width      Int?
+  height     Int?
+
+  status     ImageStatus        @default(PENDING)
+  createdAt  DateTime           @default(now())
+  updatedAt  temporal.UpdatedAt
+
+  // class table inheritance pattern
+  avatar     Avatar?
+  draftImage DraftImage?
+  coverImage CoverImage?
+}
+
+model Avatar {
+  imageId String @id
+  userId  String @unique
+
+  image   Image  @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DraftImage {
+  imageId String @id
+  draftId String
+
+  image   Image  @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  post    Draft  @relation(fields: [draftId], references: [id], onDelete: Cascade)
+}
+
+model CoverImage {
+  imageId String @id
+  postId  String @unique
+
+  image   Image  @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  post    Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+// Embeddings for search and recommendations
+enum EmbeddingStatus {
+  PENDING
+  INDEXED
+  FAILED
+}
+
+model PostEmbedding {
+  postId       String          @id
+  status       EmbeddingStatus @default(PENDING)
+  embedding    Embedding384?
+  modelVersion String?
+  indexedAt    DateTime?
+
+  post         Post            @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+model PostChunk {
+  id           String       @id @onCreate(cuid(2))
+  postId       String
+  position     Int
+  text         String
+  startOffset  Int
+  endOffset    Int
+  contentHash  String
+  embedding    Embedding384
+  modelVersion String
+
+  post         Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, position])
+}
