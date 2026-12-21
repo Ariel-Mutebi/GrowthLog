@@ -19,29 +19,20 @@ model User {
   bio               String?
   sessionsRevokedAt DateTime?
 
-  avatar              Avatar?
-  following           Follow[]             @relation("following")
-  followers           Follow[]             @relation("follower")
-  posts               Post[]
-  views               View[]
-  likes               Like[]
-  comments            Comment[]
-  commentLikes        CommentLike[]
-  onboardingInterests OnboardingInterest[]
+  avatar       Avatar?
+  following    Follow[]      @relation("following")
+  followers    Follow[]      @relation("follower")
+  posts        Post[]
+  likes        Like[]
+  comments     Comment[]
+  commentLikes CommentLike[]
 
   emailVerifiedAt       DateTime?
   emailVerificationCode EmailVerificationCode?
-}
-
-model OnboardingInterest {
-  userId    String
-  tagId     String
-  createdAt DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
-
-  @@id([userId, tagId])
+  collaborations        PostCollaborator[]
+  draftThreads          DraftThread[]          @relation("DraftThreadCreator")
+  resolvedDraftThreads  DraftThread[]          @relation("DraftThreadResolver")
+  draftComments         DraftComment[]
 }
 
 model EmailVerificationCode {
@@ -70,7 +61,7 @@ model Post {
   updatedAt    DateTime  @updatedAt
   deletedAt    DateTime?
 
-  slug           String    @unique
+  slug           String?   @unique
   coverImageId   String?   @unique
   publishedTitle String?
   publishedHook  String?
@@ -78,20 +69,13 @@ model Post {
   publishedAt    DateTime?
   readingTime    Int?
 
-  author   User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  tags     Tag[]
-  views    View[]
-  likes    Like[]
-  comments Comment[]
-  images   PostImage[] @relation("PostImages")
-  cover    PostImage?  @relation("PostCoverImage", fields: [coverImageId], references: [imageId])
-}
-
-model Tag {
-  id              String               @id @default(cuid(2))
-  name            String               @unique
-  posts           Post[]
-  onboardingUsers OnboardingInterest[]
+  author        User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  likes         Like[]
+  comments      Comment[]
+  images        PostImage[]        @relation("PostImages")
+  cover         PostImage?         @relation("PostCoverImage", fields: [coverImageId], references: [imageId])
+  collaborators PostCollaborator[]
+  draftThreads  DraftThread[]
 }
 
 model Like {
@@ -138,22 +122,60 @@ model CommentLike {
   @@index([commentId])
 }
 
-enum ViewType {
-  OPENED
-  READ
+enum CollaboratorRole {
+  READER
+  COMMENTER
+  EDITOR
 }
 
-model View {
-  id        String   @id @default(cuid(2))
-  userId    String
+model PostCollaborator {
   postId    String
-  type      ViewType
-  createdAt DateTime @default(now())
+  userId    String
+  role      CollaboratorRole
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId, type, createdAt])
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+model DraftThread {
+  id           String    @id @default(cuid(2))
+  postId       String
+  creatorId    String
+  /// Yjs relative positions (JSON form) marking the start and end of the highlight.
+  anchorStart  Json
+  anchorEnd    Json
+  /// Highlighted text at creation, shown if the range is later deleted.
+  quotedText   String
+  resolvedAt   DateTime?
+  resolvedById String?
+  createdAt    DateTime  @default(now())
+
+  post       Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
+  creator    User           @relation("DraftThreadCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  resolvedBy User?          @relation("DraftThreadResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  comments   DraftComment[]
+
+  @@index([postId, resolvedAt])
+}
+
+model DraftComment {
+  id          String    @id @default(cuid(2))
+  threadId    String
+  commenterId String
+  text        String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  thread    DraftThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  commenter User        @relation(fields: [commenterId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
 }
 
 enum ImageStatus {
