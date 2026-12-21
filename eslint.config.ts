@@ -23,6 +23,10 @@ export default [
         },
       ],
     },
-    ignores: ['api/src/db/'],
+  },
+  {
+    ignores: [
+      '**/workspaces/db/prisma/contract.d.ts',
+    ],
   },
 ] satisfies ConfigArray;

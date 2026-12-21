@@ -1,11 +1,10 @@
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from './generated/client.js';
+export { createPrismaClient } from './client.js';
 
-export function createPrismaClient(connectionString: string) {
-  const adapter = new PrismaPg({ connectionString });
-  return new PrismaClient({ adapter });
-}
+export {
+  isPrismaError,
+  hasSqlState,
+  isUniqueConstraintError,
+  isForeignKeyError,
+} from './errors.js';
 
-export type * from './generated/client.js';
-export type * from './generated/models.js';
-export { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+export type { Contract } from '../prisma/contract.d.js';
