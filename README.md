@@ -11,3 +11,8 @@ I was laid off from Mapka in June 2026 because the company, which was a start-up
 Building GrowthLog has let me get experience in many technologies which I had *heard* of but hadn't got any hands-on experience with: Astro, Svelte, Fastify, S3-compatible object storage, Docker, Redis, BullMQ, and deployments through CI pipelines, to name a few.
 
 It has also forced me to become a product designer, too. I took a course on Figma, and used it to design the product screens over multiple iterations (at least two per screen). I built GrowthLog's MVP from September to November, and I shared it with my friends to get real user feedback. After paying attention to the points where they felt frustrated or apprehensive using the platform, I decided to go back to the Figma canvas, pivoting hard from a "Medium-style blogging platform" to a private journal with a quiet public space, creating a design system, reworking the existing screens, and creating the rest of the screens that I felt were necessary for GrowthLog to be a complete product. Now, as I write this late in December 2026, I am back to not only implement the screens and features for the new, complete version of GrowthLog, but to also write strong documentation so that you can easily understand what I've done. I expect to finish by February 2027.
+
+## Container Diagram
+*Level 2 of the C4 model of system documentation*
+
+![Container diagram for GrowthLog](./container-diagram.png)
