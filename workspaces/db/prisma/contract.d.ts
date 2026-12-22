@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'0981e7a7593e8930df7a726cb1ca5bdef8e9329b27a527ca57e32182e9e39ea4'>;
+  StorageHashBase<'4d2320e4de2ed6e091d63851df9f29024200e77710cea1aeba15246ba0f7d527'>;
 export type ExecutionHash =
   ExecutionHashBase<'6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9'>;
 export type ProfileHash =
@@ -473,11 +473,11 @@ export namespace Models {
     resolvedBy: public_User | null;
     readonly [RelationKeys]?: 'comments' | 'creator' | 'draft' | 'resolvedBy';
   };
-  export type public_EmailVerificationCode = {
-    email: FieldOutputTypes['public']['EmailVerificationCode']['email'];
-    expiresAt: FieldOutputTypes['public']['EmailVerificationCode']['expiresAt'];
-    hash: FieldOutputTypes['public']['EmailVerificationCode']['hash'];
-    userId: FieldOutputTypes['public']['EmailVerificationCode']['userId'];
+  export type public_EmailVerification = {
+    email: FieldOutputTypes['public']['EmailVerification']['email'];
+    expiresAt: FieldOutputTypes['public']['EmailVerification']['expiresAt'];
+    hash: FieldOutputTypes['public']['EmailVerification']['hash'];
+    userId: FieldOutputTypes['public']['EmailVerification']['userId'];
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
@@ -510,6 +510,13 @@ export namespace Models {
     post: public_Post;
     user: public_User;
     readonly [RelationKeys]?: 'post' | 'user';
+  };
+  export type public_PasswordReset = {
+    expiresAt: FieldOutputTypes['public']['PasswordReset']['expiresAt'];
+    hash: FieldOutputTypes['public']['PasswordReset']['hash'];
+    userId: FieldOutputTypes['public']['PasswordReset']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
   };
   export type public_Post = {
     coverImageId: FieldOutputTypes['public']['Post']['coverImageId'];
@@ -570,10 +577,11 @@ export namespace Models {
     draftComments: public_DraftComment[];
     draftThreads: public_DraftThread[];
     drafts: public_Draft[];
-    emailVerificationCode: public_EmailVerificationCode | null;
+    emailVerification: public_EmailVerification | null;
     followers: public_Follow[];
     following: public_Follow[];
     likes: public_Like[];
+    passwordReset: public_PasswordReset | null;
     posts: public_Post[];
     resolvedDraftThreads: public_DraftThread[];
     readonly [RelationKeys]?:
@@ -584,10 +592,11 @@ export namespace Models {
       | 'draftComments'
       | 'draftThreads'
       | 'drafts'
-      | 'emailVerificationCode'
+      | 'emailVerification'
       | 'followers'
       | 'following'
       | 'likes'
+      | 'passwordReset'
       | 'posts'
       | 'resolvedDraftThreads';
   };
@@ -604,10 +613,11 @@ export declare const models: {
     DraftComment: Models.public_DraftComment;
     DraftImage: Models.public_DraftImage;
     DraftThread: Models.public_DraftThread;
-    EmailVerificationCode: Models.public_EmailVerificationCode;
+    EmailVerification: Models.public_EmailVerification;
     Follow: Models.public_Follow;
     Image: Models.public_Image;
     Like: Models.public_Like;
+    PasswordReset: Models.public_PasswordReset;
     Post: Models.public_Post;
     PostChunk: Models.public_PostChunk;
     PostEmbedding: Models.public_PostEmbedding;
@@ -1347,7 +1357,7 @@ type ContractBase = Omit<
                 },
               ];
             };
-            readonly EmailVerificationCode: {
+            readonly EmailVerification: {
               columns: {
                 readonly email: {
                   readonly dataType: 'pg/text';
@@ -1382,7 +1392,7 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'EmailVerificationCode';
+                    readonly tableName: 'EmailVerification';
                     readonly columns: readonly ['userId'];
                   };
                   readonly target: {
@@ -1582,6 +1592,46 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Like';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly PasswordReset: {
+              columns: {
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly hash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['userId'] };
+              uniques: readonly [{ readonly columns: readonly ['hash'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PasswordReset';
                     readonly columns: readonly ['userId'];
                   };
                   readonly target: {
@@ -1946,13 +1996,17 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'DraftThread';
     };
-    readonly EmailVerificationCode: {
+    readonly EmailVerification: {
       readonly namespace: 'public' & NamespaceId;
-      readonly model: 'EmailVerificationCode';
+      readonly model: 'EmailVerification';
     };
     readonly Follow: { readonly namespace: 'public' & NamespaceId; readonly model: 'Follow' };
     readonly Image: { readonly namespace: 'public' & NamespaceId; readonly model: 'Image' };
     readonly Like: { readonly namespace: 'public' & NamespaceId; readonly model: 'Like' };
+    readonly PasswordReset: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PasswordReset';
+    };
     readonly Post: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
     readonly PostChunk: { readonly namespace: 'public' & NamespaceId; readonly model: 'PostChunk' };
     readonly PostEmbedding: {
@@ -2627,7 +2681,7 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly EmailVerificationCode: {
+          readonly EmailVerification: {
             readonly fields: {
               readonly email: {
                 readonly nullable: false;
@@ -2662,7 +2716,7 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'EmailVerificationCode';
+              readonly table: 'EmailVerification';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly email: { readonly column: 'email' };
@@ -2858,6 +2912,46 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly postId: { readonly column: 'postId' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly PasswordReset: {
+            readonly fields: {
+              readonly expiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly hash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PasswordReset';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly hash: { readonly column: 'hash' };
                 readonly userId: { readonly column: 'userId' };
               };
             };
@@ -3255,10 +3349,10 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['authorId'];
                 };
               };
-              readonly emailVerificationCode: {
+              readonly emailVerification: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'EmailVerificationCode';
+                  readonly model: 'EmailVerification';
                 };
                 readonly cardinality: '1:1';
                 readonly nullable: true;
@@ -3292,6 +3386,18 @@ type ContractBase = Omit<
               readonly likes: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Like' };
                 readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly passwordReset: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PasswordReset';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['userId'];

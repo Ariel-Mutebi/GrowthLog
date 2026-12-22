@@ -1,0 +1,634 @@
+[
+  {
+    "id": "renameTable.EmailVerificationCode",
+    "label": "Rename table \"EmailVerificationCode\" to \"EmailVerification\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "EmailVerification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"EmailVerificationCode\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EmailVerificationCode\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"EmailVerificationCode\""
+        }
+      },
+      {
+        "description": "ensure table \"EmailVerification\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"EmailVerification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename table \"EmailVerificationCode\" to \"EmailVerification\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerificationCode\" RENAME TO \"EmailVerification\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"EmailVerification\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"EmailVerification\""
+        }
+      },
+      {
+        "description": "verify table \"EmailVerificationCode\" no longer exists",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EmailVerificationCode\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"EmailVerificationCode\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.public.EmailVerification.EmailVerificationCode_userId_fkey.rename",
+    "label": "Rename foreign key \"EmailVerificationCode_userId_fkey\" to \"EmailVerification_userId_fkey\" on \"EmailVerification\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "EmailVerification_userId_fkey",
+        "table": "EmailVerification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"EmailVerificationCode_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerificationCode_userId_fkey",
+          "public",
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"EmailVerificationCode_userId_fkey\" on \"EmailVerification\""
+        }
+      },
+      {
+        "description": "ensure constraint \"EmailVerification_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerification_userId_fkey",
+          "public",
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"EmailVerification_userId_fkey\" on \"EmailVerification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename foreign key \"EmailVerificationCode_userId_fkey\" to \"EmailVerification_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerification\" RENAME CONSTRAINT \"EmailVerificationCode_userId_fkey\" TO \"EmailVerification_userId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"EmailVerification_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerification_userId_fkey",
+          "public",
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"EmailVerification_userId_fkey\" on \"EmailVerification\""
+        }
+      },
+      {
+        "description": "verify constraint \"EmailVerificationCode_userId_fkey\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerificationCode_userId_fkey",
+          "public",
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"EmailVerificationCode_userId_fkey\" on \"EmailVerification\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.EmailVerification.EmailVerificationCode_userId_key",
+    "label": "Drop constraint \"EmailVerificationCode_userId_key\" on \"EmailVerification\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "EmailVerificationCode_userId_key",
+        "table": "EmailVerification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"EmailVerificationCode_userId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerificationCode_userId_key",
+          "public",
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"EmailVerificationCode_userId_key\" on \"EmailVerification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"EmailVerificationCode_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerification\" DROP CONSTRAINT \"EmailVerificationCode_userId_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"EmailVerificationCode_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerificationCode_userId_key",
+          "public",
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"EmailVerificationCode_userId_key\" on \"EmailVerification\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.EmailVerification.EmailVerificationCode_pkey",
+    "label": "Drop constraint \"EmailVerificationCode_pkey\" on \"EmailVerification\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "primaryKey",
+        "name": "EmailVerificationCode_pkey",
+        "table": "EmailVerification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"EmailVerificationCode_pkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerificationCode_pkey",
+          "public",
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"EmailVerificationCode_pkey\" on \"EmailVerification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"EmailVerificationCode_pkey\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerification\" DROP CONSTRAINT \"EmailVerificationCode_pkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"EmailVerificationCode_pkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerificationCode_pkey",
+          "public",
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"EmailVerificationCode_pkey\" on \"EmailVerification\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.EmailVerification.id",
+    "label": "Drop column \"id\" from \"EmailVerification\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "id",
+        "table": "EmailVerification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerification",
+          "id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"id\" on \"EmailVerification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"id\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerification\" DROP COLUMN \"id\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"id\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerification",
+          "id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"id\" on \"EmailVerification\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PasswordReset",
+    "label": "Create table \"PasswordReset\"",
+    "summary": "Creates table \"PasswordReset\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PasswordReset"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PasswordReset\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PasswordReset\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PasswordReset\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PasswordReset\"",
+        "sql": "CREATE TABLE \"public\".\"PasswordReset\" (\n  \"expiresAt\" timestamptz(3) NOT NULL,\n  \"hash\" text NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"userId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PasswordReset\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PasswordReset\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PasswordReset\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.EmailVerification.expiresAt",
+    "label": "Set NOT NULL on \"EmailVerification\".\"expiresAt\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "expiresAt",
+        "table": "EmailVerification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"expiresAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerification",
+          "expiresAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"expiresAt\" on \"EmailVerification\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"expiresAt\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"EmailVerification\" WHERE \"expiresAt\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "EmailVerification",
+            "column": "expiresAt",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"expiresAt\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerification\" ALTER COLUMN \"expiresAt\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"expiresAt\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerification",
+          "expiresAt",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.EmailVerification.email",
+    "label": "Add column email to EmailVerification",
+    "summary": "Adds column email to table EmailVerification",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "EmailVerification"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"email\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerification",
+          "email"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"email\" on \"EmailVerification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"email\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerification\" ADD COLUMN \"email\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"email\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerification\" ALTER COLUMN \"email\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"email\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerification",
+          "email"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"email\" on \"EmailVerification\""
+        }
+      },
+      {
+        "description": "verify column \"email\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerification",
+          "email",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"email\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerification",
+          "email"
+        ]
+      },
+      {
+        "description": "verify column \"email\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerification",
+          "email",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "primaryKey.EmailVerification.EmailVerification_pkey",
+    "label": "Add primary key on \"EmailVerification\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "primaryKey",
+        "name": "EmailVerification_pkey",
+        "table": "EmailVerification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure primary key \"EmailVerification_pkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerification_pkey",
+          "public",
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "primary key \"EmailVerification_pkey\" on \"EmailVerification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add primary key \"EmailVerification_pkey\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerification\" ADD CONSTRAINT \"EmailVerification_pkey\" PRIMARY KEY (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify primary key \"EmailVerification_pkey\" exists on (userId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "EmailVerification_pkey",
+          "public",
+          "\"public\".\"EmailVerification\"",
+          "p",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PasswordReset.PasswordReset_hash_key",
+    "label": "Add unique constraint on \"PasswordReset\" (hash)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PasswordReset_hash_key",
+        "table": "PasswordReset"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PasswordReset_hash_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PasswordReset_hash_key",
+          "public",
+          "\"public\".\"PasswordReset\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PasswordReset_hash_key\" on \"PasswordReset\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PasswordReset_hash_key\"",
+        "sql": "ALTER TABLE \"public\".\"PasswordReset\" ADD CONSTRAINT \"PasswordReset_hash_key\" UNIQUE (\"hash\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PasswordReset_hash_key\" exists on (hash)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PasswordReset_hash_key",
+          "public",
+          "\"public\".\"PasswordReset\"",
+          "u",
+          "[\"hash\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PasswordReset.PasswordReset_userId_fkey",
+    "label": "Add foreign key \"PasswordReset_userId_fkey\" on \"PasswordReset\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PasswordReset_userId_fkey",
+        "table": "PasswordReset"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PasswordReset_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PasswordReset_userId_fkey",
+          "public",
+          "\"public\".\"PasswordReset\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PasswordReset_userId_fkey\" on \"PasswordReset\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PasswordReset_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PasswordReset\"\nADD CONSTRAINT \"PasswordReset_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PasswordReset_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PasswordReset_userId_fkey",
+          "public",
+          "\"public\".\"PasswordReset\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

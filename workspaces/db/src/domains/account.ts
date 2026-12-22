@@ -37,18 +37,18 @@ export async function restore(db: PrismaClient, id: string): Promise<void> {
     .updateFirst({ deletedAt: null });
 }
 
-interface CodeData {
+interface EmailVerificationRequest {
   userId: string;
   hash: string;
   email: string;
   expiresAt: Date;
 }
 
-/** Store a code for an address, replacing any pending one. */
-export async function storeCode(db: PrismaClient, data: CodeData): Promise<void> {
+/** Store an email verification code for an address, replacing any pending one. */
+export async function requestEmailVerification(db: PrismaClient, data: EmailVerificationRequest): Promise<void> {
   const { userId, hash, email, expiresAt } = data;
 
-  await db.orm.public.EmailVerificationCode.upsert({
+  await db.orm.public.EmailVerification.upsert({
     create: data,
     update: {
       hash,
@@ -59,28 +59,23 @@ export async function storeCode(db: PrismaClient, data: CodeData): Promise<void>
   });
 }
 
-interface VerificationData {
-  userId: string;
-  hash: string;
-}
-
 /**
  * Verify an email and set the account to use the new email, throw if code is invalid
  * or the email is already taken.
 */
-export async function verifyEmail(db: PrismaClient, data: VerificationData): Promise<void> {
+export async function verifyEmail(db: PrismaClient, hash: string): Promise<void> {
   withConflicts(async () => {
     await db.transaction(async (tx) => {
-      const used = await tx.orm.public.EmailVerificationCode
-        .where(data)
+      const used = await tx.orm.public.EmailVerification
+        .where({ hash })
         .where((code) => code.expiresAt.gt(new Date()))
-        .select('email')
+        .select('email', 'userId')
         .deleteFirst();
 
       if (!used) throw new InvalidCode();
 
       await tx.orm.public.User
-        .where({ id: data.userId })
+        .where({ id: used.userId })
         .updateFirst({
           email: used.email,
           emailVerifiedAt: new Date(),
@@ -130,4 +125,47 @@ export async function updatePassword(db: PrismaClient, data: UpdatePasswordData)
       password,
       sessionsRevokedAt: new Date(),
     });
+}
+
+type ResetPasswordRequest = Exclude<EmailVerificationRequest, 'email'>;
+
+/** Store a password reset code, replacing any pending one (forgot password workflow). */
+export async function requestPasswordRest(db: PrismaClient, data: ResetPasswordRequest): Promise<void> {
+  const { userId, hash, expiresAt } = data;
+
+  await db.orm.public.PasswordReset.upsert({
+    create: data,
+    update: { hash, expiresAt },
+    conflictOn: { userId },
+  });
+}
+
+interface ResetPasswordData {
+  hash: string;
+  password: string;
+}
+
+/** Consume a reset password code and set a new password. */
+export async function resetPassword(db: PrismaClient, data: ResetPasswordData): Promise<void> {
+  const { hash, password } = data;
+
+  await db.transaction(async (tx) => {
+    const now = new Date();
+
+    const used = await tx.orm.public.PasswordReset
+      .where({ hash })
+      .where((code) => code.expiresAt.gt(now))
+      .select('userId')
+      .deleteFirst();
+
+    if (!used) throw new InvalidCode();
+
+    await tx.orm.public.User
+      .where({ id: used.userId })
+      .updateFirst({
+        password,
+        emailVerifiedAt: now,
+        sessionsRevokedAt: now,
+      });
+  });
 }

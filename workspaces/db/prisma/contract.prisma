@@ -9,39 +9,47 @@ types {
 }
 
 model User {
-  id                    String                 @id @onCreate(cuid(2))
-  forename              String
-  surname               String
-  username              String                 @unique
-  email                 String                 @unique
-  password              String
-  createdAt             DateTime               @default(now())
-  deletedAt             DateTime?
-  bio                   String?
-  sessionsRevokedAt     DateTime?
+  id                   String             @id @onCreate(cuid(2))
+  forename             String
+  surname              String
+  username             String             @unique
+  email                String             @unique
+  password             String
+  createdAt            DateTime           @default(now())
+  deletedAt            DateTime?
+  bio                  String?
+  sessionsRevokedAt    DateTime?
 
-  avatar                Avatar?
-  following             Follow[]               @relation("following")
-  followers             Follow[]               @relation("follower")
-  drafts                Draft[]
-  posts                 Post[]
-  likes                 Like[]
-  comments              Comment[]
-  commentLikes          CommentLike[]
+  avatar               Avatar?
+  following            Follow[]           @relation("following")
+  followers            Follow[]           @relation("follower")
+  drafts               Draft[]
+  posts                Post[]
+  likes                Like[]
+  comments             Comment[]
+  commentLikes         CommentLike[]
 
-  emailVerifiedAt       DateTime?
-  emailVerificationCode EmailVerificationCode?
-  collaborations        Collaborator[]
-  draftThreads          DraftThread[]          @relation("DraftThreadCreator")
-  resolvedDraftThreads  DraftThread[]          @relation("DraftThreadResolver")
-  draftComments         DraftComment[]
+  emailVerifiedAt      DateTime?
+  emailVerification    EmailVerification?
+  passwordReset        PasswordReset?
+  collaborations       Collaborator[]
+  draftThreads         DraftThread[]      @relation("DraftThreadCreator")
+  resolvedDraftThreads DraftThread[]      @relation("DraftThreadResolver")
+  draftComments        DraftComment[]
 }
 
-model EmailVerificationCode {
+model EmailVerification {
   userId    String   @id
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   hash      String
   email     String // email to which the code was sent; differs from User.email when changing emails
+  expiresAt DateTime
+}
+
+model PasswordReset {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hash      String
   expiresAt DateTime
 }
 

@@ -40,8 +40,8 @@
       "model": "DraftThread",
       "namespace": "public"
     },
-    "EmailVerificationCode": {
-      "model": "EmailVerificationCode",
+    "EmailVerification": {
+      "model": "EmailVerification",
       "namespace": "public"
     },
     "Follow": {
@@ -54,6 +54,10 @@
     },
     "Like": {
       "model": "Like",
+      "namespace": "public"
+    },
+    "PasswordReset": {
+      "model": "PasswordReset",
       "namespace": "public"
     },
     "Post": {
@@ -1146,7 +1150,7 @@
               "table": "DraftThread"
             }
           },
-          "EmailVerificationCode": {
+          "EmailVerification": {
             "fields": {
               "email": {
                 "nullable": false,
@@ -1214,7 +1218,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "EmailVerificationCode"
+              "table": "EmailVerification"
             }
           },
           "Follow": {
@@ -1518,6 +1522,67 @@
               },
               "namespaceId": "public",
               "table": "Like"
+            }
+          },
+          "PasswordReset": {
+            "fields": {
+              "expiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "hash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "expiresAt": {
+                  "column": "expiresAt"
+                },
+                "hash": {
+                  "column": "hash"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PasswordReset"
             }
           },
           "Post": {
@@ -2128,7 +2193,7 @@
                   "namespace": "public"
                 }
               },
-              "emailVerificationCode": {
+              "emailVerification": {
                 "cardinality": "1:1",
                 "nullable": true,
                 "on": {
@@ -2140,7 +2205,7 @@
                   ]
                 },
                 "to": {
-                  "model": "EmailVerificationCode",
+                  "model": "EmailVerification",
                   "namespace": "public"
                 }
               },
@@ -2186,6 +2251,22 @@
                 },
                 "to": {
                   "model": "Like",
+                  "namespace": "public"
+                }
+              },
+              "passwordReset": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "PasswordReset",
                   "namespace": "public"
                 }
               },
@@ -3257,7 +3338,7 @@
               },
               "uniques": []
             },
-            "EmailVerificationCode": {
+            "EmailVerification": {
               "columns": {
                 "email": {
                   "codecId": "pg/text@1",
@@ -3294,7 +3375,7 @@
                       "userId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "EmailVerificationCode"
+                    "tableName": "EmailVerification"
                   },
                   "target": {
                     "columns": [
@@ -3579,6 +3660,63 @@
                 ]
               },
               "uniques": []
+            },
+            "PasswordReset": {
+              "columns": {
+                "expiresAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "hash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PasswordReset"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "userId"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "hash"
+                  ]
+                }
+              ]
             },
             "Post": {
               "columns": {
@@ -3983,7 +4121,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0981e7a7593e8930df7a726cb1ca5bdef8e9329b27a527ca57e32182e9e39ea4"
+    "storageHash": "4d2320e4de2ed6e091d63851df9f29024200e77710cea1aeba15246ba0f7d527"
   },
   "execution": {
     "executionHash": "6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9",
