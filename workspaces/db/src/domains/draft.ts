@@ -23,8 +23,8 @@ interface AccessCheckData {
 
 type AccessLevel = 'AUTHOR' | 'EDITOR' | 'COMMENTER' | 'READER';
 
-/** Access control gate */
-async function checkAccess(db: PrismaClient, data: AccessCheckData): Promise<AccessLevel> {
+/** Get a user's access level on a draft */
+export async function getAccess(db: PrismaClient, data: AccessCheckData): Promise<AccessLevel> {
   const { userId, draftId } = data;
 
   const author = await db.orm.public.Draft
@@ -45,6 +45,16 @@ async function checkAccess(db: PrismaClient, data: AccessCheckData): Promise<Acc
   return collaborator.role;
 }
 
+const RANK = {
+  READER: 10,
+  COMMENTER: 20,
+  EDITOR: 30,
+  AUTHOR: 40,
+} as const satisfies Record<AccessLevel, number>;
+
+/** Enforce minimum access level. */
+export const atLeast = (level: AccessLevel, minimum: AccessLevel) => RANK[level] >= RANK[minimum];
+
 interface RenameData extends AccessCheckData {
   title: string;
 }
@@ -53,17 +63,43 @@ interface RenameData extends AccessCheckData {
 export async function rename(db: PrismaClient, data: RenameData): Promise<Metadata> {
   const { title, userId, draftId } = data;
 
-  const access = await checkAccess(db, { userId, draftId });
-  const allowed = ['AUTHOR', 'EDITOR'];
-
-  if (!allowed.includes(access)) throw new Unauthorised();
+  const access = await getAccess(db, { userId, draftId });
+  if (!atLeast(access, 'EDITOR')) throw new Unauthorised();
 
   const draft = await db.orm.public.Draft
     .with(getMetadata(db))
-    .where({ id: draftId })
+    .where({ id: draftId, deletedAt: null })
     .updateFirst({ title });
 
   if (!draft) throw new NotFound();
 
   return draft;
+}
+
+type Bytes =  Uint8Array<ArrayBufferLike>;
+
+/** Load byte content. Callers must have checked access. */
+export async function loadContent(db: PrismaClient, id: string): Promise<Bytes | null> {
+  const draft = await db.orm.public.Draft
+    .select('content')
+    .where({ id, deletedAt: null })
+    .first();
+
+  if (!draft) throw new NotFound();
+
+  return draft.content;
+}
+
+interface StoreContentData {
+  id: string;
+  content: Bytes;
+}
+
+/** Store byte content. Callers must have checked access. */
+export async function storeContent(db: PrismaClient, data: StoreContentData): Promise<void> {
+  const { id, content } = data;
+
+  await db.orm.public.Draft
+    .where({ id, deletedAt: null })
+    .updateFirst({ content });
 }
