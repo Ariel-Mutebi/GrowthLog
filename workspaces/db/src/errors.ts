@@ -53,4 +53,6 @@ export class UniqueConflictError extends Error {
   }
 }
 
-export class InvalidCode extends Error {}
+export class InvalidCode extends Error { }
+export class NotFound extends Error { }
+export class Unauthorised extends Error { }

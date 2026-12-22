@@ -65,7 +65,7 @@ model Follow {
 model Draft {
   id            String             @id @onCreate(cuid(2))
   authorId      String
-  title         String
+  title         String?
   content       Bytes?
   createdAt     DateTime           @default(now())
   updatedAt     temporal.UpdatedAt

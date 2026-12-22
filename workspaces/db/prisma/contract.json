@@ -668,7 +668,7 @@
                 }
               },
               "title": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -2927,7 +2927,7 @@
                 "title": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -3710,13 +3710,7 @@
                   "userId"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "hash"
-                  ]
-                }
-              ]
+              "uniques": []
             },
             "Post": {
               "columns": {
@@ -4121,7 +4115,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4d2320e4de2ed6e091d63851df9f29024200e77710cea1aeba15246ba0f7d527"
+    "storageHash": "b14cf60e763ed574251c490a05761e309c17e7facfda02d47bc30f71506129d0"
   },
   "execution": {
     "executionHash": "6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9",
