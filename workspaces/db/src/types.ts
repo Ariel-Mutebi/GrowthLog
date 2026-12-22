@@ -1,4 +1,4 @@
-import type { Contract } from '../prisma/contract.d.js';
+import type { Contract } from '../prisma/contract.js';
 import type { PostgresClient } from '@prisma/orm-postgres/runtime';
 
 export type PrismaClient = PostgresClient<Contract>;

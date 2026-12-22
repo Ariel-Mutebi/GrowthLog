@@ -3,7 +3,7 @@ import { contractFromJson } from '@prisma/orm-postgres/static';
 import pgvector from '@prisma/orm-extension-pgvector/runtime';
 import contractJson from '../prisma/contract.json' with { type: 'json' };
 
-import type { Contract } from '../prisma/contract.d.js';
+import type { Contract } from '../prisma/contract.js';
 import type { PrismaClient } from './types.js';
 
 const contract = contractFromJson<Contract>(contractJson);

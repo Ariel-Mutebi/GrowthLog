@@ -7,4 +7,4 @@ export {
   isForeignKeyError,
 } from './errors.js';
 
-export type { Contract } from '../prisma/contract.d.js';
+export type { Contract } from '../prisma/contract.js';

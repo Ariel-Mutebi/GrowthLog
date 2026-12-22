@@ -25,6 +25,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./*": {
+      "types": "./dist/domains/*.d.ts",
+      "import": "./dist/domains/*.js"
     }
-  }
+  } 
 }
