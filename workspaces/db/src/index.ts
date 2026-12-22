@@ -1,10 +1,7 @@
 export { createPrismaClient } from './client.js';
 
 export {
-  isPrismaError,
-  hasSqlState,
-  isUniqueConstraintError,
-  isForeignKeyError,
+  UniqueConflictError,
 } from './errors.js';
 
 export type { Contract } from '../prisma/contract.js';

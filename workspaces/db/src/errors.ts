@@ -5,7 +5,7 @@ export function isPrismaError(error: unknown): error is PrismaError {
   return isStructuredError(error);
 }
 
-export function hasSqlState(
+function hasSqlState(
   error: unknown,
 ): error is Error & { sqlState: string } {
   return (
@@ -15,12 +15,12 @@ export function hasSqlState(
   );
 }
 
-export function isUniqueConstraintError(error: unknown) {
+function isUniqueConstraintError(error: unknown) {
   return hasSqlState(error) && error.sqlState === '23505';
 }
 
 /** 'User_username_key' -> 'username'. Undefined if it isn't a recognised unique violation. */
-export function conflictedField(error: unknown): string | undefined {
+function conflictedField(error: unknown): string | undefined {
   if (!isUniqueConstraintError(error)) return;
   const { constraint } = error as { constraint?: string };
   return constraint?.match(/^[^_]+_(.+)_key$/)?.[1];
