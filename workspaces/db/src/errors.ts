@@ -1,6 +1,7 @@
 import { isStructuredError } from '@prisma/orm-postgres/runtime';
 import type { PrismaError } from './types.js';
 
+// Utilities
 export function isPrismaError(error: unknown): error is PrismaError {
   return isStructuredError(error);
 }
@@ -26,12 +27,6 @@ function conflictedField(error: unknown): string | undefined {
   return constraint?.match(/^[^_]+_(.+)_key$/)?.[1];
 }
 
-export class UniqueConflictError extends Error {
-  constructor(readonly field: string) {
-    super();
-  }
-}
-
 /** Runs a query, turning unique violations into UniqueConflictError. */
 export async function withConflicts<T>(query: () => PromiseLike<T>): Promise<T> {
   try {
@@ -50,3 +45,12 @@ export async function withConflicts<T>(query: () => PromiseLike<T>): Promise<T> 
 export function isForeignKeyError(error: unknown) {
   return hasSqlState(error) && error.sqlState === '23503';
 }
+
+// Classes
+export class UniqueConflictError extends Error {
+  constructor(readonly field: string) {
+    super();
+  }
+}
+
+export class InvalidCode extends Error {}
