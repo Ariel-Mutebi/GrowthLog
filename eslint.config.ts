@@ -26,7 +26,8 @@ export default [
   },
   {
     ignores: [
-      '**/workspaces/db/prisma/contract.d.ts',
+      '**/workspaces/db/prisma/**',
+      '**/workspaces/db/migrations/**',
     ],
   },
 ] satisfies ConfigArray;

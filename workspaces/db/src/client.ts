@@ -4,11 +4,11 @@ import pgvector from '@prisma/orm-extension-pgvector/runtime';
 import contractJson from '../prisma/contract.json' with { type: 'json' };
 
 import type { Contract } from '../prisma/contract.d.js';
-import type { PostgresClient } from '@prisma/orm-postgres/runtime';
+import type { PrismaClient } from './types.js';
 
 const contract = contractFromJson<Contract>(contractJson);
 
-export function createPrismaClient(connectionString: string): PostgresClient<Contract> {
+export function createPrismaClient(connectionString: string): PrismaClient {
   return postgres({
     contract,
     url: connectionString,

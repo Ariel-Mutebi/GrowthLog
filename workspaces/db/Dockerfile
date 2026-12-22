@@ -4,4 +4,4 @@ WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile --filter "@growthlog/db..."
 RUN pnpm --filter @growthlog/env build
-CMD ["pnpm", "--filter", "@growthlog/db", "exec", "prisma", "migrate", "deploy"]
+CMD ["pnpm", "--filter", "@growthlog/db", "run", "migrate:deploy"]
