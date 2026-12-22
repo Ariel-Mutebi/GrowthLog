@@ -1,17 +1,16 @@
 import { withConflicts, InvalidCode } from '../errors.js';
 import type { PrismaClient } from '../types.js';
 
+interface SignUpData {
+  forename: string;
+  surname: string;
+  username: string;
+  email: string;
+  password: string;
+}
+
 /** Create an account */
-export async function create(
-  db: PrismaClient,
-  data: {
-    forename: string;
-    surname: string;
-    username: string;
-    email: string;
-    password: string;
-  },
-): Promise<void> {
+export async function create(db: PrismaClient, data: SignUpData): Promise<void> {
   withConflicts(async () => {
     await db.orm.public.User.create(data);
   });
@@ -38,42 +37,54 @@ export async function restore(db: PrismaClient, id: string): Promise<void> {
     .updateFirst({ deletedAt: null });
 }
 
-/** Store an email verification code */
-export async function storeCode(
-  db: PrismaClient,
-  data: {
-    userId: string;
-    hash: string;
-    expiresAt: Date;
-  },
-): Promise<void> {
-  const { userId, hash, expiresAt } = data;
+interface CodeData {
+  userId: string;
+  hash: string;
+  email: string;
+  expiresAt: Date;
+}
+
+/** Store a code for an address, replacing any pending one. */
+export async function storeCode(db: PrismaClient, data: CodeData): Promise<void> {
+  const { userId, hash, email, expiresAt } = data;
 
   await db.orm.public.EmailVerificationCode.upsert({
-    create: { userId, hash, expiresAt },
-    update: { hash, expiresAt },
+    create: data,
+    update: {
+      hash,
+      email,
+      expiresAt,
+    },
     conflictOn: { userId },
   });
 }
 
-/** Mark an account as having a verified email, throw if the code is invalid. */
-export async function verifyEmail(
-  db: PrismaClient,
-  data: {
-    userId: string;
-    hash: string;
-  },
-): Promise<void> {
-  await db.transaction(async (tx) => {
-    const usedCode = await tx.orm.public.EmailVerificationCode
-      .where(data)
-      .where((code) => code.expiresAt.gt(new Date()))
-      .deleteFirst();
+interface VerificationData {
+  userId: string;
+  hash: string;
+}
 
-    if (!usedCode) throw new InvalidCode();
+/**
+ * Verify an email and set the account to use the new email, throw if code is invalid
+ * or the email is already taken.
+*/
+export async function verifyEmail(db: PrismaClient, data: VerificationData): Promise<void> {
+  withConflicts(async () => {
+    await db.transaction(async (tx) => {
+      const used = await tx.orm.public.EmailVerificationCode
+        .where(data)
+        .where((code) => code.expiresAt.gt(new Date()))
+        .select('email')
+        .deleteFirst();
 
-    tx.orm.public.User
-      .where({ id: data.userId })
-      .updateFirst({ emailVerifiedAt: new Date() });
+      if (!used) throw new InvalidCode();
+
+      await tx.orm.public.User
+        .where({ id: data.userId })
+        .updateFirst({
+          email: used.email,
+          emailVerifiedAt: new Date(),
+        });
+    });
   });
 }

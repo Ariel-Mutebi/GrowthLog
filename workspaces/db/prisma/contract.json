@@ -1148,8 +1148,15 @@
           },
           "EmailVerificationCode": {
             "fields": {
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "expiresAt": {
-                "nullable": true,
+                "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
@@ -1159,13 +1166,6 @@
                 }
               },
               "hash": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -1200,14 +1200,14 @@
             },
             "storage": {
               "fields": {
+                "email": {
+                  "column": "email"
+                },
                 "expiresAt": {
                   "column": "expiresAt"
                 },
                 "hash": {
                   "column": "hash"
-                },
-                "id": {
-                  "column": "id"
                 },
                 "userId": {
                   "column": "userId"
@@ -3259,20 +3259,20 @@
             },
             "EmailVerificationCode": {
               "columns": {
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "expiresAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
-                  "nullable": true,
+                  "nullable": false,
                   "typeParams": {
                     "precision": 3
                   }
                 },
                 "hash": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
@@ -3286,9 +3286,7 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "unique": [
-                      "userId"
-                    ]
+                    "primaryKey": true
                   },
                   "onDelete": "cascade",
                   "source": {
@@ -3310,16 +3308,10 @@
               "indexes": [],
               "primaryKey": {
                 "columns": [
-                  "id"
+                  "userId"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "userId"
-                  ]
-                }
-              ]
+              "uniques": []
             },
             "Follow": {
               "columns": {
@@ -3991,10 +3983,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "23b56c6d95e32c042015ed906d290effd9d04f66b0721640c854afc915129551"
+    "storageHash": "0981e7a7593e8930df7a726cb1ca5bdef8e9329b27a527ca57e32182e9e39ea4"
   },
   "execution": {
-    "executionHash": "15c983630418d6f073b07a4716907e58c60cf68b0b0ec4a6351b5ed44eabdbb2",
+    "executionHash": "6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9",
     "mutations": {
       "defaults": [
         {
@@ -4121,17 +4113,6 @@
           },
           "ref": {
             "entry": "DraftThread",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "cuid2",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "EmailVerificationCode",
             "field": "id",
             "namespace": "public"
           }

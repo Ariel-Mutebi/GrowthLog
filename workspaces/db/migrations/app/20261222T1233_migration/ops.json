@@ -1,0 +1,342 @@
+[
+  {
+    "id": "dropConstraint.EmailVerificationCode.EmailVerificationCode_userId_key",
+    "label": "Drop constraint \"EmailVerificationCode_userId_key\" on \"EmailVerificationCode\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "EmailVerificationCode_userId_key",
+        "table": "EmailVerificationCode"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"EmailVerificationCode_userId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerificationCode_userId_key",
+          "public",
+          "\"public\".\"EmailVerificationCode\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"EmailVerificationCode_userId_key\" on \"EmailVerificationCode\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"EmailVerificationCode_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerificationCode\" DROP CONSTRAINT \"EmailVerificationCode_userId_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"EmailVerificationCode_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerificationCode_userId_key",
+          "public",
+          "\"public\".\"EmailVerificationCode\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"EmailVerificationCode_userId_key\" on \"EmailVerificationCode\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.EmailVerificationCode.EmailVerificationCode_pkey",
+    "label": "Drop constraint \"EmailVerificationCode_pkey\" on \"EmailVerificationCode\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "primaryKey",
+        "name": "EmailVerificationCode_pkey",
+        "table": "EmailVerificationCode"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"EmailVerificationCode_pkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerificationCode_pkey",
+          "public",
+          "\"public\".\"EmailVerificationCode\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"EmailVerificationCode_pkey\" on \"EmailVerificationCode\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"EmailVerificationCode_pkey\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerificationCode\" DROP CONSTRAINT \"EmailVerificationCode_pkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"EmailVerificationCode_pkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerificationCode_pkey",
+          "public",
+          "\"public\".\"EmailVerificationCode\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"EmailVerificationCode_pkey\" on \"EmailVerificationCode\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.EmailVerificationCode.id",
+    "label": "Drop column \"id\" from \"EmailVerificationCode\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "id",
+        "table": "EmailVerificationCode"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerificationCode",
+          "id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"id\" on \"EmailVerificationCode\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"id\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerificationCode\" DROP COLUMN \"id\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"id\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerificationCode",
+          "id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"id\" on \"EmailVerificationCode\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.EmailVerificationCode.expiresAt",
+    "label": "Set NOT NULL on \"EmailVerificationCode\".\"expiresAt\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "expiresAt",
+        "table": "EmailVerificationCode"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"expiresAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerificationCode",
+          "expiresAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"expiresAt\" on \"EmailVerificationCode\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"expiresAt\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"EmailVerificationCode\" WHERE \"expiresAt\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "EmailVerificationCode",
+            "column": "expiresAt",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"expiresAt\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerificationCode\" ALTER COLUMN \"expiresAt\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"expiresAt\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerificationCode",
+          "expiresAt",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.EmailVerificationCode.email",
+    "label": "Add column email to EmailVerificationCode",
+    "summary": "Adds column email to table EmailVerificationCode",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "EmailVerificationCode"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"email\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerificationCode",
+          "email"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"email\" on \"EmailVerificationCode\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"email\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerificationCode\" ADD COLUMN \"email\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"email\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerificationCode\" ALTER COLUMN \"email\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"email\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerificationCode",
+          "email"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"email\" on \"EmailVerificationCode\""
+        }
+      },
+      {
+        "description": "verify column \"email\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerificationCode",
+          "email",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"email\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerificationCode",
+          "email"
+        ]
+      },
+      {
+        "description": "verify column \"email\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "EmailVerificationCode",
+          "email",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "primaryKey.EmailVerificationCode.EmailVerificationCode_pkey",
+    "label": "Add primary key on \"EmailVerificationCode\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "primaryKey",
+        "name": "EmailVerificationCode_pkey",
+        "table": "EmailVerificationCode"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure primary key \"EmailVerificationCode_pkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerificationCode_pkey",
+          "public",
+          "\"public\".\"EmailVerificationCode\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "primary key \"EmailVerificationCode_pkey\" on \"EmailVerificationCode\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add primary key \"EmailVerificationCode_pkey\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerificationCode\" ADD CONSTRAINT \"EmailVerificationCode_pkey\" PRIMARY KEY (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify primary key \"EmailVerificationCode_pkey\" exists on (userId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "EmailVerificationCode_pkey",
+          "public",
+          "\"public\".\"EmailVerificationCode\"",
+          "p",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  }
+]

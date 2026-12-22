@@ -38,11 +38,11 @@ model User {
 }
 
 model EmailVerificationCode {
-  id        String    @id @onCreate(cuid(2))
-  userId    String    @unique
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   hash      String
-  expiresAt DateTime?
+  email     String // email to which the code was sent; differs from User.email when changing emails
+  expiresAt DateTime
 }
 
 model Follow {

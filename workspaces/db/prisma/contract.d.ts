@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'23b56c6d95e32c042015ed906d290effd9d04f66b0721640c854afc915129551'>;
+  StorageHashBase<'0981e7a7593e8930df7a726cb1ca5bdef8e9329b27a527ca57e32182e9e39ea4'>;
 export type ExecutionHash =
-  ExecutionHashBase<'15c983630418d6f073b07a4716907e58c60cf68b0b0ec4a6351b5ed44eabdbb2'>;
+  ExecutionHashBase<'6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -474,9 +474,9 @@ export namespace Models {
     readonly [RelationKeys]?: 'comments' | 'creator' | 'draft' | 'resolvedBy';
   };
   export type public_EmailVerificationCode = {
+    email: FieldOutputTypes['public']['EmailVerificationCode']['email'];
     expiresAt: FieldOutputTypes['public']['EmailVerificationCode']['expiresAt'];
     hash: FieldOutputTypes['public']['EmailVerificationCode']['hash'];
-    id: FieldOutputTypes['public']['EmailVerificationCode']['id'];
     userId: FieldOutputTypes['public']['EmailVerificationCode']['userId'];
     user: public_User;
     readonly [RelationKeys]?: 'user';
@@ -1349,20 +1349,20 @@ type ContractBase = Omit<
             };
             readonly EmailVerificationCode: {
               columns: {
-                readonly expiresAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: true;
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly hash: {
+                readonly email: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly id: {
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly hash: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
@@ -1375,8 +1375,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
               };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['userId'] }];
+              primaryKey: { readonly columns: readonly ['userId'] };
+              uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [
                 {
@@ -2629,8 +2629,12 @@ type ContractBase = Omit<
           };
           readonly EmailVerificationCode: {
             readonly fields: {
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly expiresAt: {
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -2638,10 +2642,6 @@ type ContractBase = Omit<
                 };
               };
               readonly hash: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -2665,9 +2665,9 @@ type ContractBase = Omit<
               readonly table: 'EmailVerificationCode';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly email: { readonly column: 'email' };
                 readonly expiresAt: { readonly column: 'expiresAt' };
                 readonly hash: { readonly column: 'hash' };
-                readonly id: { readonly column: 'id' };
                 readonly userId: { readonly column: 'userId' };
               };
             };
@@ -3520,14 +3520,6 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'DraftThread';
-            readonly field: 'id';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
-          readonly ref: {
-            readonly entry: 'EmailVerificationCode';
             readonly field: 'id';
             readonly namespace: 'public';
           };
