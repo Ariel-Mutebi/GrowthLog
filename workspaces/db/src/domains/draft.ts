@@ -16,6 +16,26 @@ export async function create(db: PrismaClient, authorId: string): Promise<Metada
     .create({ authorId });
 }
 
+interface ListMetadata extends Metadata {
+  updatedAt: Date;
+  state: 'private' | 'shared' | 'posted';
+}
+
+/** List non-deleted drafts. */
+export async function list(db: PrismaClient, authorId: string): Promise<ListMetadata[]> {
+  const drafts = await db.orm.public.Draft
+    .select('id', 'title', 'updatedAt')
+    .include('post', (post) => post.select('id'))
+    .include('collaborators', (collaborators) => collaborators.count())
+    .where({ authorId, deletedAt: null })
+    .all();
+
+  return drafts.map(({ post, collaborators, ...draft }) => ({
+    ...draft,
+    state: post ? 'posted' : collaborators > 0 ? 'shared' : 'private',
+  }));
+}
+
 interface AccessCheckData {
   userId: string;
   draftId: string;
