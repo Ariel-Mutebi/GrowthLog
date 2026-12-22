@@ -36,6 +36,22 @@ export async function list(db: PrismaClient, authorId: string): Promise<ListMeta
   }));
 }
 
+interface DeletedMetadata extends Metadata {
+  deletedAt: Date;
+}
+
+/** List soft-deleted drafts. */
+export async function listDeleted(db: PrismaClient, authorId: string): Promise<DeletedMetadata[]> {
+  const drafts = await db.orm.public.Draft
+    .select('id', 'title', 'deletedAt')
+    .where({ authorId })
+    .where((draft) => draft.deletedAt.neq(null))
+    .all();
+
+  // Type guard
+  return drafts.filter((draft): draft is DeletedMetadata => draft.deletedAt !== null);
+}
+
 interface AccessCheckData {
   userId: string;
   draftId: string;
@@ -125,7 +141,7 @@ export async function storeContent(db: PrismaClient, data: StoreContentData): Pr
 }
 
 /** Soft-delete a draft */
-export async function softDelete(db: PrismaClient, data: AccessCheckData) {
+export async function softDelete(db: PrismaClient, data: AccessCheckData): Promise<void> {
   const access = await getAccess(db, data);
 
   if (!atLeast(access, 'AUTHOR')) {
@@ -141,7 +157,7 @@ export async function softDelete(db: PrismaClient, data: AccessCheckData) {
 }
 
 /** Restore a soft-deleted draft */
-export async function restore(db: PrismaClient, data: AccessCheckData) {
+export async function restore(db: PrismaClient, data: AccessCheckData): Promise<void> {
   const access = await getAccess(db, data);
 
   if (!atLeast(access, 'AUTHOR')) {
