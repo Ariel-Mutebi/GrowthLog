@@ -1,6 +1,8 @@
 import { withConflicts, InvalidCode } from '../errors.js';
 import type { PrismaClient } from '../types.js';
 
+// Database functions for creating and managing your own account.
+
 interface SignUpData {
   forename: string;
   surname: string;
@@ -22,7 +24,7 @@ interface LoginData {
   deletedAt: Date | null;
 }
 
-/** Get credentials which are needed on login.  */
+/** Get data which is needed on login.  */
 export async function getLogin(db: PrismaClient, email: string): Promise<LoginData | null> {
   return await db.orm.public.User
     .where({ email })
@@ -135,7 +137,10 @@ export async function requestPasswordRest(db: PrismaClient, data: ResetPasswordR
 
   await db.orm.public.PasswordReset.upsert({
     create: data,
-    update: { hash, expiresAt },
+    update: {
+      hash,
+      expiresAt,
+    },
     conflictOn: { userId },
   });
 }
@@ -168,4 +173,11 @@ export async function resetPassword(db: PrismaClient, data: ResetPasswordData): 
         sessionsRevokedAt: now,
       });
   });
+}
+
+/** Soft delete account. */
+export async function softDelete(db: PrismaClient, id: string): Promise<void> {
+  await db.orm.public.User
+    .where({ id })
+    .updateFirst({ deletedAt: new Date() });
 }
