@@ -6,10 +6,10 @@ interface SignUpData {
   surname: string;
   username: string;
   email: string;
-  password: string;
+  password: string; // hashed at service layer
 }
 
-/** Create an account */
+/** Create an account. */
 export async function create(db: PrismaClient, data: SignUpData): Promise<void> {
   withConflicts(async () => {
     await db.orm.public.User.create(data);
@@ -22,7 +22,7 @@ interface LoginData {
   deletedAt: Date | null;
 }
 
-/** Get credentials which are needed on login  */
+/** Get credentials which are needed on login.  */
 export async function getLogin(db: PrismaClient, email: string): Promise<LoginData | null> {
   return await db.orm.public.User
     .where({ email })
@@ -30,7 +30,7 @@ export async function getLogin(db: PrismaClient, email: string): Promise<LoginDa
     .first();
 }
 
-/** Restore a soft-deleted account */
+/** Restore a soft-deleted account. */
 export async function restore(db: PrismaClient, id: string): Promise<void> {
   await db.orm.public.User
     .where({ id })
@@ -87,4 +87,47 @@ export async function verifyEmail(db: PrismaClient, data: VerificationData): Pro
         });
     });
   });
+}
+
+interface PublicData {
+  id: string;
+  forename: string;
+  surname: string;
+  bio: string;
+}
+
+/** Update a user's first name, last name, username, and bio. */
+export async function updatePublicData(db: PrismaClient, data: PublicData): Promise<void> {
+  const { id, ...publicData } = data;
+
+  await db.orm.public.User
+    .where({ id })
+    .updateFirst(publicData);
+}
+
+/** Get a user's current password (for authorising changes to password or email). */
+export async function getPassword(db: PrismaClient, id: string): Promise<string> {
+  const { password } = await db.orm.public.User
+    .where({ id })
+    .select('password')
+    .firstOrThrow();
+
+  return password;
+}
+
+interface UpdatePasswordData {
+  id: string;
+  password: string;
+}
+
+/** Update a user's password, revoke all sessions. */
+export async function updatePassword(db: PrismaClient, data: UpdatePasswordData): Promise<void> {
+  const { id, password } = data;
+
+  await db.orm.public.User
+    .where({ id })
+    .updateFirst({
+      password,
+      sessionsRevokedAt: new Date(),
+    });
 }
