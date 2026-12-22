@@ -1,5 +1,5 @@
 FROM node:26-alpine
-RUN npm install -g pnpm@12.16.1
+RUN npm install -g pnpm@12.30.1
 WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile --filter "@growthlog/db..."
