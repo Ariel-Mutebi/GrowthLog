@@ -123,3 +123,32 @@ export async function storeContent(db: PrismaClient, data: StoreContentData): Pr
     .where({ id, deletedAt: null })
     .updateFirst({ content });
 }
+
+/** Soft-delete a draft */
+export async function softDelete(db: PrismaClient, data: AccessCheckData) {
+  const access = await getAccess(db, data);
+
+  if (!atLeast(access, 'AUTHOR')) {
+    throw new Unauthorised();
+  }
+
+  await db.orm.public.Draft
+    .where({
+      id: data.draftId,
+      deletedAt: null,
+    })
+    .updateFirst({ deletedAt: new Date() });
+}
+
+/** Restore a soft-deleted draft */
+export async function restore(db: PrismaClient, data: AccessCheckData) {
+  const access = await getAccess(db, data);
+
+  if (!atLeast(access, 'AUTHOR')) {
+    throw new Unauthorised();
+  }
+
+  await db.orm.public.Draft
+    .where({ id: data.draftId })
+    .updateFirst({ deletedAt: null });
+}
