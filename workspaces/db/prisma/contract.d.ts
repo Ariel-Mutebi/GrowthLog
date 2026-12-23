@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'9db5c367d5acd3a65d862c1561610fd95ac4e5e136b0ff44a38c0bc590bd798a'>;
+  StorageHashBase<'2f1d5e97b095c89541a1ebbeaecc014f1daba7b2879946b009e4f2ea6d1d0625'>;
 export type ExecutionHash =
   ExecutionHashBase<'6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9'>;
 export type ProfileHash =
@@ -492,9 +492,9 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Image']['updatedAt'];
     width: FieldOutputTypes['public']['Image']['width'];
     avatar: public_Avatar | null;
-    coverImage: public_PostImage | null;
     draftImage: public_DraftImage | null;
-    readonly [RelationKeys]?: 'avatar' | 'coverImage' | 'draftImage';
+    postImage: public_PostImage | null;
+    readonly [RelationKeys]?: 'avatar' | 'draftImage' | 'postImage';
   };
   export type public_Like = {
     createdAt: FieldOutputTypes['public']['Like']['createdAt'];
@@ -512,6 +512,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'user';
   };
   export type public_Post = {
+    authorId: FieldOutputTypes['public']['Post']['authorId'];
     coverImageId: FieldOutputTypes['public']['Post']['coverImageId'];
     draftId: FieldOutputTypes['public']['Post']['draftId'];
     hook: FieldOutputTypes['public']['Post']['hook'];
@@ -521,15 +522,16 @@ export namespace Models {
     readingTime: FieldOutputTypes['public']['Post']['readingTime'];
     slug: FieldOutputTypes['public']['Post']['slug'];
     title: FieldOutputTypes['public']['Post']['title'];
+    author: public_User;
     chunks: public_PostChunk[];
     comments: public_Comment[];
     cover: public_PostImage | null;
+    draft: public_Draft;
     embedding: public_PostEmbedding | null;
     images: public_PostImage[];
     likes: public_Like[];
-    origin: public_Draft;
     readonly [RelationKeys]?:
-      'chunks' | 'comments' | 'cover' | 'embedding' | 'images' | 'likes' | 'origin';
+      'author' | 'chunks' | 'comments' | 'cover' | 'draft' | 'embedding' | 'images' | 'likes';
   };
   export type public_PostChunk = {
     contentHash: FieldOutputTypes['public']['PostChunk']['contentHash'];
@@ -1601,6 +1603,12 @@ type ContractBase = Omit<
             };
             readonly Post: {
               columns: {
+                readonly authorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly coverImageId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1663,8 +1671,27 @@ type ContractBase = Omit<
                 { readonly columns: readonly ['draftId'] },
                 { readonly columns: readonly ['slug'] },
               ];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Post_authorId_idx_e47547ed';
+                  readonly prefix: 'Post_authorId_idx';
+                  readonly columns: readonly ['authorId'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Post';
+                    readonly columns: readonly ['authorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -2782,10 +2809,10 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['imageId'];
                 };
               };
-              readonly coverImage: {
+              readonly draftImage: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'PostImage';
+                  readonly model: 'DraftImage';
                 };
                 readonly cardinality: '1:1';
                 readonly nullable: true;
@@ -2794,10 +2821,10 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['imageId'];
                 };
               };
-              readonly draftImage: {
+              readonly postImage: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'DraftImage';
+                  readonly model: 'PostImage';
                 };
                 readonly cardinality: '1:1';
                 readonly nullable: true;
@@ -2914,6 +2941,10 @@ type ContractBase = Omit<
           };
           readonly Post: {
             readonly fields: {
+              readonly authorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly coverImageId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2956,6 +2987,15 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly author: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['authorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly chunks: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2990,6 +3030,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['postId'];
                 };
               };
+              readonly draft: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Draft';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['draftId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly embedding: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3021,23 +3073,12 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['postId'];
                 };
               };
-              readonly origin: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Draft';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['draftId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
             };
             readonly storage: {
               readonly table: 'Post';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly authorId: { readonly column: 'authorId' };
                 readonly coverImageId: { readonly column: 'coverImageId' };
                 readonly draftId: { readonly column: 'draftId' };
                 readonly hook: { readonly column: 'hook' };
@@ -3415,17 +3456,10 @@ type ContractBase = Omit<
               };
               readonly posts: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
-                readonly cardinality: 'N:M';
+                readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['userId'];
-                };
-                readonly through: {
-                  readonly table: 'Like';
-                  readonly namespaceId: 'public';
-                  readonly parentColumns: readonly ['userId'];
-                  readonly childColumns: readonly ['postId'];
-                  readonly targetColumns: readonly ['id'];
+                  readonly targetFields: readonly ['authorId'];
                 };
               };
               readonly resolvedDraftThreads: {

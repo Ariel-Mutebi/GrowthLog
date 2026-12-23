@@ -78,24 +78,27 @@ model Draft {
   draftThreads  DraftThread[]
 }
 
+// A post is a public snapshot of a draft.
 model Post {
   id           String         @id @onCreate(cuid(2))
   draftId      String         @unique
   slug         String         @unique
   coverImageId String?        @unique
+  authorId     String // denormalised for simplicity (don't have to pass through draft)
   title        String
   hook         String
   html         String
   publishedAt  DateTime
   readingTime  Int
 
+  draft        Draft          @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  author       User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
   likes        Like[]
   comments     Comment[]
   chunks       PostChunk[]
   embedding    PostEmbedding?
   cover        PostImage?
   images       PostImage[]
-  origin       Draft          @relation(fields: [draftId], references: [id], onDelete: Cascade)
 }
 
 model Like {
@@ -219,7 +222,7 @@ model Image {
   // class table inheritance pattern
   avatar     Avatar?
   draftImage DraftImage?
-  coverImage PostImage?
+  postImage  PostImage?
 }
 
 model Avatar {

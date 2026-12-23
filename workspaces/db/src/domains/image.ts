@@ -95,6 +95,54 @@ export async function getDraftImage(db: PrismaClient, data: GetDraftImageData): 
   return draftImage.image;
 }
 
+interface CoverImageData extends AvatarData {
+  postId: string;
+}
+
+/** Set a post's cover image. */
+export async function setCover(db: PrismaClient, data: CoverImageData): Promise<{ id: string }> {
+  const { userId, postId, key, mimeType, sizeBytes } = data;
+
+  return db.transaction(async (tx) => {
+    const image = await tx.orm.public.Image
+      .select('id')
+      .create({
+        key,
+        mimeType,
+        sizeBytes,
+        postImage: (postImage) => postImage.create({ postId }),
+      });
+
+    const post = await tx.orm.public.Post
+      .where({ id: postId, authorId: userId })
+      .updateFirst({ coverImageId: image.id });
+
+    // Throw if not author, roll back image creation.
+    if (!post) throw new NotFound();
+
+    return image;
+  });
+}
+
+/** Get basic data about a post's cover image. */
+export async function getCoverImage(db: PrismaClient, data: { postId: string }): Promise<BasicImageData> {
+  const { postId } = data;
+
+  const post = await db.orm.public.Post
+    .where({ id: postId })
+    .include('cover', (cover) =>
+      cover.include('image',
+        (image) => image.select('id', 'key', 'status'),
+      ),
+    )
+    .first();
+
+  const image = post?.cover?.image;
+  if (!image) throw new NotFound();
+
+  return image;
+}
+
 interface InspectedImageData {
   id: string;
   width: number;
