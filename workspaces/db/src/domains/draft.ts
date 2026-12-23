@@ -52,7 +52,7 @@ export async function listDeleted(db: PrismaClient, authorId: string): Promise<D
   return drafts.filter((draft): draft is DeletedMetadata => draft.deletedAt !== null);
 }
 
-interface AccessCheckData {
+export interface AccessCheckData {
   userId: string;
   draftId: string;
 }
@@ -60,22 +60,22 @@ interface AccessCheckData {
 type AccessLevel = 'AUTHOR' | 'EDITOR' | 'COMMENTER' | 'READER';
 
 /** Get a user's access level on a draft */
-export async function getAccess(db: PrismaClient, data: AccessCheckData): Promise<AccessLevel> {
+export async function getAccess(db: PrismaClient, data: AccessCheckData, notDeleted = true): Promise<AccessLevel> {
   const { userId, draftId } = data;
 
-  const author = await db.orm.public.Draft
-    .select('id')
-    .where({ id: draftId })
-    .where((draft) => draft.authorId.eq(userId))
+  const draft = await db.orm.public.Draft
+    .select('authorId')
+    .include('collaborators', (collaborators) => collaborators.select('role').where({ userId }))
+    .where({
+      id: draftId,
+      ...(notDeleted && { deletedAt: null }),
+    })
     .first();
 
-  if (author) return 'AUTHOR';
+  if (!draft) throw new NotFound();
+  if (draft.authorId === userId) return 'AUTHOR';
 
-  const collaborator = await db.orm.public.Collaborator
-    .select('role')
-    .where({ userId, draftId })
-    .first();
-
+  const [collaborator] = draft.collaborators;
   if (!collaborator) throw new NotFound();
 
   return collaborator.role;
@@ -135,9 +135,11 @@ interface StoreContentData {
 export async function storeContent(db: PrismaClient, data: StoreContentData): Promise<void> {
   const { id, content } = data;
 
-  await db.orm.public.Draft
+  const draft = await db.orm.public.Draft
     .where({ id, deletedAt: null })
     .updateFirst({ content });
+
+  if (!draft) throw new NotFound();
 }
 
 /** Soft-delete a draft */
@@ -158,13 +160,15 @@ export async function softDelete(db: PrismaClient, data: AccessCheckData): Promi
 
 /** Restore a soft-deleted draft */
 export async function restore(db: PrismaClient, data: AccessCheckData): Promise<void> {
-  const access = await getAccess(db, data);
+  const access = await getAccess(db, data, false);
 
   if (!atLeast(access, 'AUTHOR')) {
     throw new Unauthorised();
   }
 
-  await db.orm.public.Draft
+  const draft = await db.orm.public.Draft
     .where({ id: data.draftId })
     .updateFirst({ deletedAt: null });
+
+  if (!draft) throw new NotFound();
 }
