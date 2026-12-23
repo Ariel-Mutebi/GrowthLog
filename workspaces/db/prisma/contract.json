@@ -20,10 +20,6 @@
       "model": "CommentLike",
       "namespace": "public"
     },
-    "CoverImage": {
-      "model": "CoverImage",
-      "namespace": "public"
-    },
     "Draft": {
       "model": "Draft",
       "namespace": "public"
@@ -70,6 +66,10 @@
     },
     "PostEmbedding": {
       "model": "PostEmbedding",
+      "namespace": "public"
+    },
+    "PostImage": {
+      "model": "PostImage",
       "namespace": "public"
     },
     "User": {
@@ -560,70 +560,6 @@
               "table": "CommentLike"
             }
           },
-          "CoverImage": {
-            "fields": {
-              "imageId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "postId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "image": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "imageId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Image",
-                  "namespace": "public"
-                }
-              },
-              "post": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "postId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Post",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "imageId": {
-                  "column": "imageId"
-                },
-                "postId": {
-                  "column": "postId"
-                }
-              },
-              "namespaceId": "public",
-              "table": "CoverImage"
-            }
-          },
           "Draft": {
             "fields": {
               "authorId": {
@@ -933,6 +869,22 @@
               }
             },
             "relations": {
+              "draft": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "draftId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Draft",
+                  "namespace": "public"
+                }
+              },
               "image": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -946,22 +898,6 @@
                 },
                 "to": {
                   "model": "Image",
-                  "namespace": "public"
-                }
-              },
-              "post": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "draftId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Draft",
                   "namespace": "public"
                 }
               }
@@ -1392,7 +1328,7 @@
                   ]
                 },
                 "to": {
-                  "model": "CoverImage",
+                  "model": "PostImage",
                   "namespace": "public"
                 }
               },
@@ -1697,7 +1633,7 @@
                   ]
                 },
                 "to": {
-                  "model": "CoverImage",
+                  "model": "PostImage",
                   "namespace": "public"
                 }
               },
@@ -1714,6 +1650,21 @@
                 },
                 "to": {
                   "model": "PostEmbedding",
+                  "namespace": "public"
+                }
+              },
+              "images": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "postId"
+                  ]
+                },
+                "to": {
+                  "model": "PostImage",
                   "namespace": "public"
                 }
               },
@@ -1992,6 +1943,70 @@
               },
               "namespaceId": "public",
               "table": "PostEmbedding"
+            }
+          },
+          "PostImage": {
+            "fields": {
+              "imageId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "postId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "image": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "imageId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Image",
+                  "namespace": "public"
+                }
+              },
+              "post": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "postId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Post",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "imageId": {
+                  "column": "imageId"
+                },
+                "postId": {
+                  "column": "postId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PostImage"
             }
           },
           "User": {
@@ -2816,77 +2831,6 @@
               },
               "uniques": []
             },
-            "CoverImage": {
-              "columns": {
-                "imageId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "postId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "imageId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "CoverImage"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Image"
-                  }
-                },
-                {
-                  "index": {
-                    "unique": [
-                      "postId"
-                    ]
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "postId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "CoverImage"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Post"
-                  }
-                }
-              ],
-              "indexes": [],
-              "primaryKey": {
-                "columns": [
-                  "imageId"
-                ]
-              },
-              "uniques": [
-                {
-                  "columns": [
-                    "postId"
-                  ]
-                }
-              ]
-            },
             "Draft": {
               "columns": {
                 "authorId": {
@@ -3557,7 +3501,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "key"
+                  ]
+                }
+              ]
             },
             "Like": {
               "columns": {
@@ -3989,6 +3939,77 @@
               },
               "uniques": []
             },
+            "PostImage": {
+              "columns": {
+                "imageId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "postId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "imageId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PostImage"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Image"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "postId"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "postId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PostImage"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Post"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "imageId"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "postId"
+                  ]
+                }
+              ]
+            },
             "User": {
               "columns": {
                 "bio": {
@@ -4115,7 +4136,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b14cf60e763ed574251c490a05761e309c17e7facfda02d47bc30f71506129d0"
+    "storageHash": "9db5c367d5acd3a65d862c1561610fd95ac4e5e136b0ff44a38c0bc590bd798a"
   },
   "execution": {
     "executionHash": "6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9",

@@ -1,0 +1,124 @@
+import type { PrismaClient } from '../types.js';
+import { NotFound, Unauthorised } from '../errors.js';
+import { getAccess, atLeast } from './draft.js';
+
+interface AvatarData {
+  userId: string;
+  key: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
+/** Set a user's avatar, replacing any current one. */
+export async function setAvatar(db: PrismaClient, data: AvatarData): Promise<{ id: string }> {
+  const { userId, key, mimeType, sizeBytes } = data;
+
+  const image = await db.orm.public.Image
+    .select('id')
+    .upsert({
+      create: { key, mimeType, sizeBytes },
+      update: { mimeType, sizeBytes },
+      conflictOn: { key },
+    });
+
+  await db.orm.public.Avatar.upsert({
+    create: { userId, imageId: image.id },
+    update: { imageId: image.id },
+    conflictOn: { userId },
+  });
+
+  return image;
+}
+
+interface GetAvatarData {
+  userId: string;
+}
+
+interface BasicImageData {
+  id: string;
+  key: string;
+  status: 'PENDING' | 'UPLOADED' | 'FAILED';
+}
+
+/** Get basic data about user's avatar. */
+export async function getAvatar(db: PrismaClient, data: GetAvatarData): Promise<BasicImageData> {
+  const avatar = await db.orm.public.Avatar
+    .where(data)
+    .include('image', (image) => image.select('id', 'key', 'status'))
+    .first();
+
+  if (!avatar?.image) throw new NotFound();
+
+  return avatar.image;
+}
+
+interface DraftImageData extends AvatarData {
+  draftId: string;
+}
+
+/** Add an image to a draft. */
+export async function addDraftImage(db: PrismaClient, data: DraftImageData): Promise<{ id: string}> {
+  const { userId, draftId, key, mimeType, sizeBytes } = data;
+
+  const access = await getAccess(db, { userId, draftId });
+  if (!atLeast('EDITOR', access)) throw new Unauthorised();
+
+  return await db.orm.public.Image
+    .select('id')
+    .create({
+      key,
+      mimeType,
+      sizeBytes,
+      draftImage: (draftImage) => draftImage.create({ draftId }),
+    });
+}
+
+interface GetDraftImageData extends GetAvatarData {
+  draftId: string;
+  imageId: string;
+}
+
+/** Get basic data about a draft's image. */
+export async function getDraftImage(db: PrismaClient, data: GetDraftImageData): Promise<BasicImageData> {
+  const { userId, draftId, imageId } = data;
+
+  const access = await getAccess(db, { userId, draftId });
+  if (!atLeast(access, 'READER')) throw new NotFound();
+
+  const draftImage = await db.orm.public.DraftImage
+    .where({ draftId, imageId })
+    .include('image', (image) => image.select('id', 'key', 'status'))
+    .first();
+
+  if (!draftImage?.image) throw new NotFound();
+
+  return draftImage.image;
+}
+
+interface InspectedImageData {
+  id: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+}
+
+/** Mark an image as uploaded. */
+export async function markUploaded(db: PrismaClient, data: InspectedImageData): Promise<void> {
+  const { id, width, height, sizeBytes } = data;
+
+  await db.orm.public.Image
+    .where({ id })
+    .updateFirst({
+      width,
+      height,
+      sizeBytes,
+      status: 'UPLOADED',
+    });
+}
+
+/** Mark an image as having failed to be uploaded. */
+export async function markFailed(db: PrismaClient, id: string): Promise<void> {
+  await db.orm.public.Image
+    .where({ id })
+    .updateFirst({ status: 'FAILED' });
+}

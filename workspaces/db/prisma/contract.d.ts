@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b14cf60e763ed574251c490a05761e309c17e7facfda02d47bc30f71506129d0'>;
+  StorageHashBase<'9db5c367d5acd3a65d862c1561610fd95ac4e5e136b0ff44a38c0bc590bd798a'>;
 export type ExecutionHash =
   ExecutionHashBase<'6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9'>;
 export type ProfileHash =
@@ -416,13 +416,6 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'comment' | 'user';
   };
-  export type public_CoverImage = {
-    imageId: FieldOutputTypes['public']['CoverImage']['imageId'];
-    postId: FieldOutputTypes['public']['CoverImage']['postId'];
-    image: public_Image;
-    post: public_Post;
-    readonly [RelationKeys]?: 'image' | 'post';
-  };
   export type public_Draft = {
     authorId: FieldOutputTypes['public']['Draft']['authorId'];
     content: FieldOutputTypes['public']['Draft']['content'];
@@ -453,9 +446,9 @@ export namespace Models {
   export type public_DraftImage = {
     draftId: FieldOutputTypes['public']['DraftImage']['draftId'];
     imageId: FieldOutputTypes['public']['DraftImage']['imageId'];
+    draft: public_Draft;
     image: public_Image;
-    post: public_Draft;
-    readonly [RelationKeys]?: 'image' | 'post';
+    readonly [RelationKeys]?: 'draft' | 'image';
   };
   export type public_DraftThread = {
     anchorEnd: FieldOutputTypes['public']['DraftThread']['anchorEnd'];
@@ -499,7 +492,7 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Image']['updatedAt'];
     width: FieldOutputTypes['public']['Image']['width'];
     avatar: public_Avatar | null;
-    coverImage: public_CoverImage | null;
+    coverImage: public_PostImage | null;
     draftImage: public_DraftImage | null;
     readonly [RelationKeys]?: 'avatar' | 'coverImage' | 'draftImage';
   };
@@ -530,11 +523,13 @@ export namespace Models {
     title: FieldOutputTypes['public']['Post']['title'];
     chunks: public_PostChunk[];
     comments: public_Comment[];
-    cover: public_CoverImage | null;
+    cover: public_PostImage | null;
     embedding: public_PostEmbedding | null;
+    images: public_PostImage[];
     likes: public_Like[];
     origin: public_Draft;
-    readonly [RelationKeys]?: 'chunks' | 'comments' | 'cover' | 'embedding' | 'likes' | 'origin';
+    readonly [RelationKeys]?:
+      'chunks' | 'comments' | 'cover' | 'embedding' | 'images' | 'likes' | 'origin';
   };
   export type public_PostChunk = {
     contentHash: FieldOutputTypes['public']['PostChunk']['contentHash'];
@@ -557,6 +552,13 @@ export namespace Models {
     status: FieldOutputTypes['public']['PostEmbedding']['status'];
     post: public_Post;
     readonly [RelationKeys]?: 'post';
+  };
+  export type public_PostImage = {
+    imageId: FieldOutputTypes['public']['PostImage']['imageId'];
+    postId: FieldOutputTypes['public']['PostImage']['postId'];
+    image: public_Image;
+    post: public_Post;
+    readonly [RelationKeys]?: 'image' | 'post';
   };
   export type public_User = {
     bio: FieldOutputTypes['public']['User']['bio'];
@@ -608,7 +610,6 @@ export declare const models: {
     Collaborator: Models.public_Collaborator;
     Comment: Models.public_Comment;
     CommentLike: Models.public_CommentLike;
-    CoverImage: Models.public_CoverImage;
     Draft: Models.public_Draft;
     DraftComment: Models.public_DraftComment;
     DraftImage: Models.public_DraftImage;
@@ -621,6 +622,7 @@ export declare const models: {
     Post: Models.public_Post;
     PostChunk: Models.public_PostChunk;
     PostEmbedding: Models.public_PostEmbedding;
+    PostImage: Models.public_PostImage;
     User: Models.public_User;
   };
 };
@@ -956,51 +958,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'User';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly CoverImage: {
-              columns: {
-                readonly imageId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly postId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['imageId'] };
-              uniques: readonly [{ readonly columns: readonly ['postId'] }];
-              indexes: readonly [];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'CoverImage';
-                    readonly columns: readonly ['imageId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Image';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'CoverImage';
-                    readonly columns: readonly ['postId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Post';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1526,7 +1483,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['key'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
@@ -1862,6 +1819,51 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly PostImage: {
+              columns: {
+                readonly imageId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly postId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['imageId'] };
+              uniques: readonly [{ readonly columns: readonly ['postId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PostImage';
+                    readonly columns: readonly ['imageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Image';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PostImage';
+                    readonly columns: readonly ['postId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Post';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly User: {
               columns: {
                 readonly bio: {
@@ -1979,10 +1981,6 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'CommentLike';
     };
-    readonly CoverImage: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'CoverImage';
-    };
     readonly Draft: { readonly namespace: 'public' & NamespaceId; readonly model: 'Draft' };
     readonly DraftComment: {
       readonly namespace: 'public' & NamespaceId;
@@ -2013,6 +2011,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PostEmbedding';
     };
+    readonly PostImage: { readonly namespace: 'public' & NamespaceId; readonly model: 'PostImage' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
@@ -2296,49 +2295,6 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly CoverImage: {
-            readonly fields: {
-              readonly imageId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly postId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-            };
-            readonly relations: {
-              readonly image: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Image';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['imageId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly post: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['postId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'CoverImage';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly imageId: { readonly column: 'imageId' };
-                readonly postId: { readonly column: 'postId' };
-              };
-            };
-          };
           readonly Draft: {
             readonly fields: {
               readonly authorId: {
@@ -2541,6 +2497,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly draft: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Draft';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['draftId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly image: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2550,18 +2518,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly on: {
                   readonly localFields: readonly ['imageId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly post: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Draft';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['draftId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -2829,7 +2785,7 @@ type ContractBase = Omit<
               readonly coverImage: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CoverImage';
+                  readonly model: 'PostImage';
                 };
                 readonly cardinality: '1:1';
                 readonly nullable: true;
@@ -3025,7 +2981,7 @@ type ContractBase = Omit<
               readonly cover: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'CoverImage';
+                  readonly model: 'PostImage';
                 };
                 readonly cardinality: '1:1';
                 readonly nullable: true;
@@ -3041,6 +2997,17 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:1';
                 readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['postId'];
+                };
+              };
+              readonly images: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PostImage';
+                };
+                readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['postId'];
@@ -3204,6 +3171,49 @@ type ContractBase = Omit<
                 readonly modelVersion: { readonly column: 'modelVersion' };
                 readonly postId: { readonly column: 'postId' };
                 readonly status: { readonly column: 'status' };
+              };
+            };
+          };
+          readonly PostImage: {
+            readonly fields: {
+              readonly imageId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly postId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly image: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Image';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['imageId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly post: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['postId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PostImage';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly imageId: { readonly column: 'imageId' };
+                readonly postId: { readonly column: 'postId' };
               };
             };
           };

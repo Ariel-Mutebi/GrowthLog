@@ -93,7 +93,8 @@ model Post {
   comments     Comment[]
   chunks       PostChunk[]
   embedding    PostEmbedding?
-  cover        CoverImage?
+  cover        PostImage?
+  images       PostImage[]
   origin       Draft          @relation(fields: [draftId], references: [id], onDelete: Cascade)
 }
 
@@ -205,7 +206,7 @@ enum ImageStatus {
 
 model Image {
   id         String             @id @onCreate(cuid(2))
-  key        String
+  key        String             @unique
   mimeType   String
   sizeBytes  Int
   width      Int?
@@ -218,7 +219,7 @@ model Image {
   // class table inheritance pattern
   avatar     Avatar?
   draftImage DraftImage?
-  coverImage CoverImage?
+  coverImage PostImage?
 }
 
 model Avatar {
@@ -234,10 +235,10 @@ model DraftImage {
   draftId String
 
   image   Image  @relation(fields: [imageId], references: [id], onDelete: Cascade)
-  post    Draft  @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  draft   Draft  @relation(fields: [draftId], references: [id], onDelete: Cascade)
 }
 
-model CoverImage {
+model PostImage {
   imageId String @id
   postId  String @unique
 
