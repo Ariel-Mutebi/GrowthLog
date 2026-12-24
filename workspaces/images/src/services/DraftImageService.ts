@@ -22,7 +22,7 @@ interface ConfirmUploadData {
 }
 
 export class DraftImageService implements ImageService<RequestUploadData, ConfirmUploadData> {
-  confirmer: ConfirmService<ConfirmUploadData>;
+  private readonly confirmer: ConfirmService<ConfirmUploadData>;
 
   constructor(
     private readonly db: PrismaClient,

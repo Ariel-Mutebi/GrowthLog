@@ -19,7 +19,7 @@ export const RequestUpload = {
 } satisfies FastifySchema;
 
 export const Confirm = {
-  summary: 'Confirm post image upload',
+  summary: 'Confirm draft image upload',
   description: 'Checks if the uploaded object follows the rules and updates the image status',
   headers,
   params: Type.Object({

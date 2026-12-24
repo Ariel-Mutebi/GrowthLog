@@ -3,14 +3,12 @@ import type { FastifyPluginAsync } from 'fastify';
 
 const report = (isHealthy: boolean) => isHealthy ? 'ok' : 'unavailable';
 
-export const healthPlugin: FastifyPluginAsync = async (app) => {
-  app.get('/health/live', async (_req, res) => {
-    return res.code(200).send({ status: 'ok' });
-  });
-
-  app.get('/health/ready', async (_req, res) => {
+// Not under routes because an autohook requires JWT authentication there.
+// Yet this is called by Docker, which obviously can't authenticate itself.
+export const health: FastifyPluginAsync = async (app) => {
+  app.get('/health', async (_req, res) => {
     const [databaseCheck, bucketCheck] = await Promise.allSettled([
-      await app.prisma.query(
+      app.prisma.query(
         app.prisma.raw.sql`SELECT 1 AS value`
           .returnsRow({ value: 'pg/int4@1' })
           .build(),
@@ -31,7 +29,7 @@ export const healthPlugin: FastifyPluginAsync = async (app) => {
     };
 
     if (!ready) {
-      app.log.warn(results, 'Image API readiness check failed');
+      app.log.warn(results, 'Image API health check failed');
     }
 
     return res.code(ready ? 200 : 503).send({

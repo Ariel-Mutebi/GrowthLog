@@ -20,7 +20,7 @@ interface ConfirmUploadData {
 }
 
 export class AvatarService implements ImageService<RequestUploadData, ConfirmUploadData> {
-  confirmer: ConfirmService<ConfirmUploadData>;
+  private readonly confirmer: ConfirmService<ConfirmUploadData>;
 
   constructor(
     private readonly db: PrismaClient,

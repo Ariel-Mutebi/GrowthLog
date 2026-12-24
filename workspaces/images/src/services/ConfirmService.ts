@@ -25,7 +25,7 @@ export class ConfirmService<T> {
     private readonly getImage: (data: T) => Promise<BasicImageData>,
   ) {}
 
-  async confirmUpload(data: T): Promise<void> {
+  public async confirmUpload(data: T): Promise<void> {
     const image = await this.getImage(data);
 
     if (image.status === 'UPLOADED') return;

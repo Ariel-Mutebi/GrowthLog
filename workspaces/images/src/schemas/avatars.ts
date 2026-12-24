@@ -6,7 +6,7 @@ import { RequestUploadResponse, ConfirmResponse } from './shared/responses.js';
 
 export const RequestUpload = {
   summary: 'Request avatar upload',
-  description: 'Returns the image ID and a presigned PUT URL to Minio',
+  description: 'Returns the image ID and a presigned PUT URL to object storage',
   headers,
   body: RequestUploadBody,
   response: RequestUploadResponse,

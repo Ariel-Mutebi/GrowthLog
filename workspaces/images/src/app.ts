@@ -13,7 +13,7 @@ import { storagePlugin } from './plugins/storage.js';
 import { swaggerPlugin } from './plugins/swagger.js';
 import { errorHandler } from './utils/errorHandler.js';
 import type { Config } from './types/config.js';
-import { healthPlugin } from './plugins/health.js';
+import { health } from './plugins/health.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -48,7 +48,7 @@ export async function buildApp(overrides?: Config) {
   app.register(fastifyHelmet);
   app.register(prismaPlugin);
   app.register(storagePlugin);
-  app.register(healthPlugin);
+  app.register(health);
   app.register(swaggerPlugin);
 
   app.register(fastifyJwt, {
