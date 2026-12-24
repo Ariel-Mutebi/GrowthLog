@@ -102,23 +102,6 @@
               }
             ]
           },
-          "EmbeddingStatus": {
-            "codecId": "pg/text@1",
-            "members": [
-              {
-                "name": "PENDING",
-                "value": "PENDING"
-              },
-              {
-                "name": "INDEXED",
-                "value": "INDEXED"
-              },
-              {
-                "name": "FAILED",
-                "value": "FAILED"
-              }
-            ]
-          },
           "ImageStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -1968,7 +1951,7 @@
           "PostEmbedding": {
             "fields": {
               "embedding": {
-                "nullable": true,
+                "nullable": false,
                 "type": {
                   "codecId": "pg/vector@1",
                   "kind": "scalar",
@@ -1978,7 +1961,7 @@
                 }
               },
               "indexedAt": {
-                "nullable": true,
+                "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
@@ -1988,7 +1971,7 @@
                 }
               },
               "modelVersion": {
-                "nullable": true,
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -1999,19 +1982,6 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
-                }
-              },
-              "status": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "EmbeddingStatus",
-                  "namespaceId": "public",
-                  "plane": "domain"
                 }
               }
             },
@@ -2046,9 +2016,6 @@
                 },
                 "postId": {
                   "column": "postId"
-                },
-                "status": {
-                  "column": "status"
                 }
               },
               "namespaceId": "public",
@@ -4061,18 +4028,11 @@
               ]
             },
             "PostEmbedding": {
-              "checks": [
-                {
-                  "expression": "\"status\" IN ('PENDING', 'INDEXED', 'FAILED')",
-                  "name": "PostEmbedding_status_check_ddb768a9",
-                  "prefix": "PostEmbedding_status_check"
-                }
-              ],
               "columns": {
                 "embedding": {
                   "codecId": "pg/vector@1",
                   "dataType": "pgvector/vector",
-                  "nullable": true,
+                  "nullable": false,
                   "typeParams": {
                     "length": 384
                   }
@@ -4080,7 +4040,7 @@
                 "indexedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
-                  "nullable": true,
+                  "nullable": false,
                   "typeParams": {
                     "precision": 3
                   }
@@ -4088,27 +4048,12 @@
                 "modelVersion": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": true
+                  "nullable": false
                 },
                 "postId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
-                },
-                "status": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "PENDING"
-                  },
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "EmbeddingStatus",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
                 }
               },
               "foreignKeys": [
@@ -4317,14 +4262,6 @@
                 "EDITOR"
               ]
             },
-            "EmbeddingStatus": {
-              "kind": "valueSet",
-              "values": [
-                "PENDING",
-                "INDEXED",
-                "FAILED"
-              ]
-            },
             "ImageStatus": {
               "kind": "valueSet",
               "values": [
@@ -4339,7 +4276,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "097d28fdcfd72e7f46831b8151ad51b4177e5835b1ba0c91dfc53f77dbf0c5c1"
+    "storageHash": "5a173dd79f7f5faa6d585d9f15327f1ea93f8b478c6a66a4c806336c85be6b2a"
   },
   "execution": {
     "executionHash": "6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9",

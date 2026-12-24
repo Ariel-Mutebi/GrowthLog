@@ -259,20 +259,13 @@ model PostImage {
 }
 
 // Embeddings for search and recommendations
-enum EmbeddingStatus {
-  PENDING
-  INDEXED
-  FAILED
-}
-
 model PostEmbedding {
-  postId       String          @id
-  status       EmbeddingStatus @default(PENDING)
-  embedding    Embedding384?
-  modelVersion String?
-  indexedAt    DateTime?
+  postId       String       @id
+  embedding    Embedding384
+  modelVersion String
+  indexedAt    DateTime
 
-  post         Post            @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post         Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
 }
 
 model PostChunk {

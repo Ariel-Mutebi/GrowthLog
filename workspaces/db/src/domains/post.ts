@@ -87,6 +87,7 @@ interface PreviewData {
   readingTime: number;
 }
 
+/** Get data to show on a post's card. */
 export async function preview(db: PrismaClient, id: string): Promise<PreviewData> {
   const post = await db.orm.public.Post
     .where({ id })
@@ -117,6 +118,7 @@ interface ReadData {
   readingTime: number;
 }
 
+/** Get a post's contents. */
 export async function read(db: PrismaClient, slug: string): Promise<ReadData> {
   const post = await db.orm.public.Post
     .where({ slug })
@@ -127,4 +129,49 @@ export async function read(db: PrismaClient, slug: string): Promise<ReadData> {
   if (!post || !post.author) throw new NotFound();
 
   return { ...post, author: post.author };
+}
+
+interface NewChunk {
+  position: number;
+  text: string;
+  startOffset: number;
+  endOffset: number;
+  contentHash: string;
+  embedding: number[];
+  modelVersion: string;
+};
+
+interface EmbeddingData {
+  postId: string;
+  chunks: NewChunk[];
+  embedding: number[];
+  modelVersion: string;
+}
+
+/** Stores a post's vector and chunks together, replacing any previous ones. */
+export async function saveEmbedding(db: PrismaClient, data: EmbeddingData): Promise<void> {
+  const { postId, embedding, modelVersion, chunks } = data;
+
+  await db.transaction(async (tx) => {
+    await tx.orm.public.PostEmbedding
+      .upsert({
+        create: {
+          ...data,
+          indexedAt: new Date(),
+        },
+        update: {
+          embedding,
+          modelVersion,
+          indexedAt: new Date(),
+        },
+        conflictOn: { postId },
+      });
+
+    await tx.orm.public.PostChunk
+      .where({ postId })
+      .deleteAll();
+
+    await tx.orm.public.PostChunk
+      .createAll(chunks.map((chunk) => ({ ...chunk, postId })));
+  });
 }

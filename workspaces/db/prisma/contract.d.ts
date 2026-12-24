@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'097d28fdcfd72e7f46831b8151ad51b4177e5835b1ba0c91dfc53f77dbf0c5c1'>;
+  StorageHashBase<'5a173dd79f7f5faa6d585d9f15327f1ea93f8b478c6a66a4c806336c85be6b2a'>;
 export type ExecutionHash =
   ExecutionHashBase<'6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9'>;
 export type ProfileHash =
@@ -312,12 +312,6 @@ type FieldTypeOverrides = {
           readonly input: 'PENDING' | 'UPLOADED' | 'FAILED';
         };
       };
-      readonly PostEmbedding: {
-        readonly status: {
-          readonly output: 'PENDING' | 'INDEXED' | 'FAILED';
-          readonly input: 'PENDING' | 'INDEXED' | 'FAILED';
-        };
-      };
     };
   };
 };
@@ -349,12 +343,6 @@ type ColumnTypeOverrides = {
       readonly status: {
         readonly output: 'PENDING' | 'UPLOADED' | 'FAILED';
         readonly input: 'PENDING' | 'UPLOADED' | 'FAILED';
-      };
-    };
-    readonly PostEmbedding: {
-      readonly status: {
-        readonly output: 'PENDING' | 'INDEXED' | 'FAILED';
-        readonly input: 'PENDING' | 'INDEXED' | 'FAILED';
       };
     };
   };
@@ -559,7 +547,6 @@ export namespace Models {
     indexedAt: FieldOutputTypes['public']['PostEmbedding']['indexedAt'];
     modelVersion: FieldOutputTypes['public']['PostEmbedding']['modelVersion'];
     postId: FieldOutputTypes['public']['PostEmbedding']['postId'];
-    status: FieldOutputTypes['public']['PostEmbedding']['status'];
     post: public_Post;
     readonly [RelationKeys]?: 'post';
   };
@@ -1848,37 +1835,27 @@ type ContractBase = Omit<
                 readonly embedding: {
                   readonly dataType: 'pgvector/vector';
                   readonly codecId: 'pg/vector@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                   readonly typeParams: { readonly length: 384 };
                   readonly many: false;
                 };
                 readonly indexedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
                 readonly modelVersion: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly postId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly status: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
-                  };
                   readonly many: false;
                 };
               };
@@ -2039,10 +2016,6 @@ type ContractBase = Omit<
             readonly CollaboratorRole: {
               readonly kind: 'valueSet';
               readonly values: readonly ['READER', 'COMMENTER', 'EDITOR'];
-            };
-            readonly EmbeddingStatus: {
-              readonly kind: 'valueSet';
-              readonly values: readonly ['PENDING', 'INDEXED', 'FAILED'];
             };
             readonly ImageStatus: {
               readonly kind: 'valueSet';
@@ -3284,7 +3257,7 @@ type ContractBase = Omit<
           readonly PostEmbedding: {
             readonly fields: {
               readonly embedding: {
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/vector@1';
@@ -3292,7 +3265,7 @@ type ContractBase = Omit<
                 };
               };
               readonly indexedAt: {
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -3300,14 +3273,10 @@ type ContractBase = Omit<
                 };
               };
               readonly modelVersion: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly postId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly status: {
+              readonly postId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -3331,7 +3300,6 @@ type ContractBase = Omit<
                 readonly indexedAt: { readonly column: 'indexedAt' };
                 readonly modelVersion: { readonly column: 'modelVersion' };
                 readonly postId: { readonly column: 'postId' };
-                readonly status: { readonly column: 'status' };
               };
             };
           };
@@ -3622,14 +3590,6 @@ type ContractBase = Omit<
               { readonly name: 'EDITOR'; readonly value: 'EDITOR' },
             ];
           };
-          readonly EmbeddingStatus: {
-            readonly codecId: 'pg/text@1';
-            readonly members: readonly [
-              { readonly name: 'PENDING'; readonly value: 'PENDING' },
-              { readonly name: 'INDEXED'; readonly value: 'INDEXED' },
-              { readonly name: 'FAILED'; readonly value: 'FAILED' },
-            ];
-          };
           readonly ImageStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -3644,11 +3604,6 @@ type ContractBase = Omit<
             { readonly name: 'READER'; readonly value: 'READER' },
             { readonly name: 'COMMENTER'; readonly value: 'COMMENTER' },
             { readonly name: 'EDITOR'; readonly value: 'EDITOR' },
-          ];
-          readonly EmbeddingStatus: readonly [
-            { readonly name: 'PENDING'; readonly value: 'PENDING' },
-            { readonly name: 'INDEXED'; readonly value: 'INDEXED' },
-            { readonly name: 'FAILED'; readonly value: 'FAILED' },
           ];
           readonly ImageStatus: readonly [
             { readonly name: 'PENDING'; readonly value: 'PENDING' },
