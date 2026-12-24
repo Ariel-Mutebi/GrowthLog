@@ -1,6 +1,6 @@
 import type { PrismaClient } from '../types.js';
 import { getAccess, atLeast } from './draft.js';
-import { Unauthorised } from '../errors.js';
+import { Unauthorised, NotFound } from '../errors.js';
 
 interface PublishData {
   draftId: string;
@@ -69,4 +69,62 @@ export async function unpublish(db: PrismaClient, data: UnpublishData): Promise<
       authorId: userId,
     })
     .deleteFirst();
+}
+
+interface Author {
+  id: string;
+  forename: string;
+  surname: string;
+}
+
+interface PreviewData {
+  slug: string;
+  title: string;
+  hook: string;
+  author: Author;
+  coverKey: string;
+  publishedAt: Date;
+  readingTime: number;
+}
+
+export async function preview(db: PrismaClient, id: string): Promise<PreviewData> {
+  const post = await db.orm.public.Post
+    .where({ id })
+    .select('slug', 'title', 'hook', 'readingTime', 'publishedAt')
+    .include('author', (author) => author.select('id', 'forename', 'surname'))
+    .include('cover', (cover) => cover.include('image', (image) => image.select('key')))
+    .first();
+
+  if (!post) throw new NotFound();
+
+  const { author, cover, ...rest } = post;
+
+  if (!author || !cover?.image) throw new NotFound();
+
+  return {
+    ...rest,
+    author,
+    coverKey: cover.image.key,
+  };
+}
+
+interface ReadData {
+  id: string;
+  title: string;
+  html: string;
+  author: Author;
+  publishedAt: Date;
+  readingTime: number;
+}
+
+export async function read(db: PrismaClient, slug: string): Promise<ReadData> {
+  const post = await db.orm.public.Post
+    .where({ slug })
+    .select('id', 'title', 'html', 'publishedAt', 'readingTime')
+    .include('author', (author) => author.select('id', 'forename', 'surname'))
+    .first();
+
+  if (!post || !post.author) throw new NotFound();
+
+  return { ...post, author: post.author };
 }
