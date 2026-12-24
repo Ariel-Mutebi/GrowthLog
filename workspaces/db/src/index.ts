@@ -2,6 +2,8 @@ export { createPrismaClient } from './client.js';
 
 export {
   UniqueConflictError,
+  NotFound,
+  Unauthorised,
 } from './errors.js';
 
-export type { Contract } from '../prisma/contract.js';
+export type { PrismaClient } from './types.js';

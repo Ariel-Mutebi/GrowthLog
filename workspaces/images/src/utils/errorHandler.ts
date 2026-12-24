@@ -1,6 +1,6 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import type { Static } from '@sinclair/typebox';
-import type { BadRequest, InternalServerError } from '../typebox/responses.js';
+import type { BadRequest, InternalServerError } from '../schemas/shared/responses.js';
 
 // ToolError as in one thrown by typebox validation
 interface ToolError {

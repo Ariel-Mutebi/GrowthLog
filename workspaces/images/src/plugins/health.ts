@@ -9,11 +9,11 @@ export const healthPlugin: FastifyPluginAsync = async (app) => {
   });
 
   app.get('/health/ready', async (_req, res) => {
-    const checks = await Promise.allSettled([
-      app.prisma.$queryRaw`SELECT 1`,
-      app.storage.send(
-        new HeadBucketCommand({ Bucket: app.config.PUBLIC_AVATAR_BUCKET }),
-        { abortSignal: AbortSignal.timeout(2000) },
+    const [databaseCheck, bucketCheck] = await Promise.allSettled([
+      await app.prisma.query(
+        app.prisma.raw.sql`SELECT 1 AS value`
+          .returnsRow({ value: 'pg/int4@1' })
+          .build(),
       ),
       app.storage.send(
         new HeadBucketCommand({ Bucket: app.config.PUBLIC_IMAGE_BUCKET }),
@@ -21,15 +21,13 @@ export const healthPlugin: FastifyPluginAsync = async (app) => {
       ),
     ]);
 
-    const databaseHealthy = checks[0].status === 'fulfilled';
-    const avatarBucketReachable = checks[1].status === 'fulfilled';
-    const imageBucketReachable = checks[2].status === 'fulfilled';
-    const ready = databaseHealthy && avatarBucketReachable && imageBucketReachable;
+    const databaseHealthy = databaseCheck.status === 'fulfilled';
+    const bucketHealthy = bucketCheck.status === 'fulfilled';
+    const ready = databaseHealthy && bucketHealthy;
 
     const results = {
       database: report(databaseHealthy),
-      avatars: report(avatarBucketReachable),
-      images: report(imageBucketReachable),
+      bucket: report(bucketHealthy),
     };
 
     if (!ready) {

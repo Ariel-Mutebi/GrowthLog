@@ -1,5 +1,4 @@
 import { Type } from '@sinclair/typebox';
-import { ImageModel } from './models.js';
 import type { FastifySchema } from 'fastify';
 
 export const BadRequest = Type.Object({
@@ -54,7 +53,7 @@ export const RequestUploadResponse = {
 } satisfies FastifySchema['response'];
 
 export const ConfirmResponse = {
-  200: ImageModel,
+  204: Type.Null(),
   401: Unauthorized,
   404: NotFound,
   409: Conflict,

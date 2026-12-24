@@ -1,5 +1,5 @@
 import type { PrismaClient } from '../types.js';
-import { NotFound, Unauthorised } from '../errors.js';
+import { NotFound } from '../errors.js';
 import { getAccess, atLeast } from './draft.js';
 
 interface AvatarData {
@@ -34,17 +34,20 @@ interface GetAvatarData {
   userId: string;
 }
 
-interface BasicImageData {
+export interface BasicImageData {
   id: string;
   key: string;
+  mimeType: string;
   status: 'PENDING' | 'UPLOADED' | 'FAILED';
 }
+
+const BASIC_SELECT = ['id', 'key', 'mimeType', 'status'] as const;
 
 /** Get basic data about user's avatar. */
 export async function getAvatar(db: PrismaClient, data: GetAvatarData): Promise<BasicImageData> {
   const avatar = await db.orm.public.Avatar
     .where(data)
-    .include('image', (image) => image.select('id', 'key', 'status'))
+    .include('image', (image) => image.select(...BASIC_SELECT))
     .first();
 
   if (!avatar?.image) throw new NotFound();
@@ -61,7 +64,7 @@ export async function addDraftImage(db: PrismaClient, data: DraftImageData): Pro
   const { userId, draftId, key, mimeType, sizeBytes } = data;
 
   const access = await getAccess(db, { userId, draftId });
-  if (!atLeast('EDITOR', access)) throw new Unauthorised();
+  if (!atLeast('EDITOR', access)) throw new NotFound();
 
   return await db.orm.public.Image
     .select('id')
@@ -87,7 +90,7 @@ export async function getDraftImage(db: PrismaClient, data: GetDraftImageData): 
 
   const draftImage = await db.orm.public.DraftImage
     .where({ draftId, imageId })
-    .include('image', (image) => image.select('id', 'key', 'status'))
+    .include('image', (image) => image.select(...BASIC_SELECT))
     .first();
 
   if (!draftImage?.image) throw new NotFound();
@@ -132,7 +135,7 @@ export async function getCoverImage(db: PrismaClient, data: { postId: string }):
     .where({ id: postId })
     .include('cover', (cover) =>
       cover.include('image',
-        (image) => image.select('id', 'key', 'status'),
+        (image) => image.select(...BASIC_SELECT),
       ),
     )
     .first();

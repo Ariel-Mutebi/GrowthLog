@@ -7,7 +7,6 @@ export interface Config {
   STORAGE_REGION: string;
   STORAGE_ACCESS_KEY_ID: string;
   STORAGE_SECRET_ACCESS_KEY: string;
-  PUBLIC_AVATAR_BUCKET: string;
   PUBLIC_IMAGE_BUCKET: string;
   PUBLIC_MAX_AVATAR_SIZE_BYTES: number;
   PUBLIC_MAX_IMAGE_SIZE_BYTES: number;

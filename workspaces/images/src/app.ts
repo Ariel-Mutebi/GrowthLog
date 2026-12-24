@@ -28,7 +28,6 @@ export async function buildApp(overrides?: Config) {
     'STORAGE_REGION',
     'STORAGE_ACCESS_KEY_ID',
     'STORAGE_SECRET_ACCESS_KEY',
-    'PUBLIC_AVATAR_BUCKET',
     'PUBLIC_IMAGE_BUCKET',
     'PUBLIC_MAX_AVATAR_SIZE_BYTES',
     'PUBLIC_MAX_IMAGE_SIZE_BYTES',

@@ -2,68 +2,72 @@ import { randomUUIDv7 } from 'node:crypto';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { FileTooLargeError } from './errors.js';
-import { ImageUploadService } from './ImageService.js';
+import { ConfirmService } from './ConfirmService.js';
+import type { ImageService } from './interface.js';
+import type { S3Client } from '@aws-sdk/client-s3';
+import type { PrismaClient } from '@growthlog/db';
+import { getAvatar, setAvatar } from '@growthlog/db/image';
 
-interface RequestUploadParams {
+interface RequestUploadData {
   userId: string;
   mimeType: string;
   sizeBytes: number;
 }
 
-interface ConfirmUploadParams {
+interface ConfirmUploadData {
   userId: string;
   imageId: string;
 }
 
-export class AvatarService extends ImageUploadService<RequestUploadParams, ConfirmUploadParams> {
-  async requestUpload(params: RequestUploadParams) {
-    const { userId, mimeType, sizeBytes } = params;
+export class AvatarService implements ImageService<RequestUploadData, ConfirmUploadData> {
+  confirmer: ConfirmService<ConfirmUploadData>;
 
-    if (sizeBytes > this.deps.maxSizeBytes) {
-      throw new FileTooLargeError(this.deps.maxSizeBytes);
+  constructor(
+    private readonly db: PrismaClient,
+    private readonly storage: S3Client,
+    private readonly bucket: string,
+    private readonly maxSizeBytes: number,
+    private readonly presignedUrlExpirySeconds: number,
+  ) {
+    this.confirmer = new ConfirmService(
+      this.db,
+      this.storage,
+      this.bucket,
+      this.maxSizeBytes,
+      (data: ConfirmUploadData) => getAvatar(this.db, data),
+    );
+  }
+
+  public async requestUpload(data: RequestUploadData) {
+    const { userId, mimeType, sizeBytes } = data;
+
+    if (sizeBytes > this.maxSizeBytes) {
+      throw new FileTooLargeError(this.maxSizeBytes);
     }
 
     const key = `${userId}/${randomUUIDv7()}`;
 
-    const imageId = await this.deps.prisma.$transaction(async (transactor) => {
-      await transactor.avatar.deleteMany({
-        where: { userId },
-      });
-
-      const image = await transactor.image.create({
-        data: {
-          key,
-          mimeType,
-          sizeBytes,
-          avatar: {
-            create: { userId },
-          },
-        },
-        select: { id: true },
-      });
-
-      return image.id;
+    const { id: imageId } = await setAvatar(this.db, {
+      userId,
+      key,
+      mimeType,
+      sizeBytes,
     });
 
     const uploadUrl = await getSignedUrl(
-      this.deps.storage,
+      this.storage,
       new PutObjectCommand({
-        Bucket: this.deps.bucket,
+        Bucket: this.bucket,
         Key: key,
         ContentType: mimeType,
       }),
-      { expiresIn: this.deps.presignedUrlExpirySeconds },
+      { expiresIn: this.presignedUrlExpirySeconds },
     );
 
     return { imageId, uploadUrl };
   }
 
-  protected async findImage({ userId, imageId }: ConfirmUploadParams) {
-    return await this.deps.prisma.image.findFirst({
-      where: {
-        id: imageId,
-        avatar: { userId },
-      },
-    });
+  public async confirmUpload(data: ConfirmUploadData) {
+    await this.confirmer.confirmUpload(data);
   }
 }

@@ -13,7 +13,7 @@ import type {
   PayloadTooLarge,
   TooEarly,
   UnprocessableEntity,
-} from '../typebox/responses.js';
+} from '../schemas/shared/responses.js';
 
 export default fp(async (app) => {
   app.addHook('preHandler', async (req, res) => {

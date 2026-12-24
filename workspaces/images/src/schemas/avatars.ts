@@ -1,8 +1,8 @@
 import { Type } from '@sinclair/typebox';
 import type { FastifySchema } from 'fastify';
-import { CUID, headers } from '../../typebox/headers.js';
-import { RequestUploadBody } from '../../typebox/bodies.js';
-import { RequestUploadResponse, ConfirmResponse } from '../../typebox/responses.js';
+import { CUID, headers } from './shared/headers.js';
+import { RequestUploadBody } from './shared/bodies.js';
+import { RequestUploadResponse, ConfirmResponse } from './shared/responses.js';
 
 export const RequestUpload = {
   summary: 'Request avatar upload',
