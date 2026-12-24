@@ -97,7 +97,7 @@ model Post {
   comments     Comment[]
   chunks       PostChunk[]
   embedding    PostEmbedding?
-  cover        PostImage?
+  cover        CoverImage?
   images       PostImage[]
 }
 
@@ -222,6 +222,7 @@ model Image {
   // class table inheritance pattern
   avatar     Avatar?
   draftImage DraftImage?
+  coverImage CoverImage?
   postImage  PostImage?
 }
 
@@ -241,9 +242,17 @@ model DraftImage {
   draft   Draft  @relation(fields: [draftId], references: [id], onDelete: Cascade)
 }
 
-model PostImage {
+model CoverImage {
   imageId String @id
   postId  String @unique
+
+  image   Image  @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  post    Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+model PostImage {
+  imageId String @id
+  postId  String
 
   image   Image  @relation(fields: [imageId], references: [id], onDelete: Cascade)
   post    Post   @relation(fields: [postId], references: [id], onDelete: Cascade)

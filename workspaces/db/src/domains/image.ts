@@ -113,7 +113,7 @@ export async function setCover(db: PrismaClient, data: CoverImageData): Promise<
         key,
         mimeType,
         sizeBytes,
-        postImage: (postImage) => postImage.create({ postId }),
+        coverImage: (coverImage) => coverImage.create({ postId }),
       });
 
     const post = await tx.orm.public.Post
