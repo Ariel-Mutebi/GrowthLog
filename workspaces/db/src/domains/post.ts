@@ -72,20 +72,23 @@ export async function unpublish(db: PrismaClient, data: UnpublishData): Promise<
     .deleteFirst();
 }
 
+export interface ListedPost {
+  slug: string;
+  title: string;
+  hook: string;
+  publishedAt: Date;
+  readingTime: number;
+  coverKey: string | undefined;
+}
+
 interface Author {
   id: string;
   forename: string;
   surname: string;
 }
 
-interface PreviewData {
-  slug: string;
-  title: string;
-  hook: string;
+interface PreviewData extends ListedPost {
   author: Author;
-  coverKey: string;
-  publishedAt: Date;
-  readingTime: number;
 }
 
 /** The fields and relations a post card needs. */
@@ -101,8 +104,8 @@ type CardRow = CollectionRowOf<ReturnType<ReturnType<typeof card>>>;
 
 /** Shape a row into card data, or null if it's missing an author or cover. */
 function toPreview({ author, cover, ...rest }: CardRow): PreviewData | null {
-  if (!author || !cover?.image) return null;
-  return { ...rest, author, coverKey: cover.image.key };
+  if (!author) return null;
+  return { ...rest, author, coverKey: cover?.image?.key };
 }
 
 /** Get data to show on a post's card. */
@@ -137,6 +140,8 @@ interface ReadData {
   author: Author;
   publishedAt: Date;
   readingTime: number;
+  likes: number;
+  comments: number;
 }
 
 /** Get a post's contents. */
@@ -145,6 +150,8 @@ export async function read(db: PrismaClient, slug: string): Promise<ReadData> {
     .where({ slug })
     .select('id', 'title', 'html', 'publishedAt', 'readingTime')
     .include('author', (author) => author.select('id', 'forename', 'surname'))
+    .include('likes', (likes) => likes.count())
+    .include('comments', (comments) => comments.count())
     .first();
 
   if (!post || !post.author) throw new NotFound();

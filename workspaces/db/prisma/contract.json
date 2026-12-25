@@ -2441,6 +2441,12 @@
     "namespaces": {
       "public": {
         "entries": {
+          "extension": {
+            "pg_trgm": {
+              "kind": "extension",
+              "name": "pg_trgm"
+            }
+          },
           "table": {
             "Avatar": {
               "columns": {
@@ -4233,7 +4239,36 @@
                 }
               },
               "foreignKeys": [],
-              "indexes": [],
+              "indexes": [
+                {
+                  "expression": "\"bio\" gin_trgm_ops",
+                  "name": "user_bio_trgm_88f7443b",
+                  "prefix": "user_bio_trgm",
+                  "type": "gin",
+                  "unique": false
+                },
+                {
+                  "expression": "\"forename\" gin_trgm_ops",
+                  "name": "user_forename_trgm_b45e35a5",
+                  "prefix": "user_forename_trgm",
+                  "type": "gin",
+                  "unique": false
+                },
+                {
+                  "expression": "\"surname\" gin_trgm_ops",
+                  "name": "user_surname_trgm_8d8d1804",
+                  "prefix": "user_surname_trgm",
+                  "type": "gin",
+                  "unique": false
+                },
+                {
+                  "expression": "\"username\" gin_trgm_ops",
+                  "name": "user_username_trgm_6216685c",
+                  "prefix": "user_username_trgm",
+                  "type": "gin",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -4276,7 +4311,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "5a173dd79f7f5faa6d585d9f15327f1ea93f8b478c6a66a4c806336c85be6b2a"
+    "storageHash": "47b15150c5349b9852b681845c3a0480ffa79776fe1aeab5f4dba86b8463a87c"
   },
   "execution": {
     "executionHash": "6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9",
@@ -4501,6 +4536,13 @@
     "db.scalarList"
   ],
   "extensions": {
+    "pg_trgm": {
+      "familyId": "sql",
+      "id": "pg_trgm",
+      "kind": "extension",
+      "targetId": "postgres",
+      "version": "0.0.1"
+    },
     "pgvector": {
       "familyId": "sql",
       "id": "pgvector",

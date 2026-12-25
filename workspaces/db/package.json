@@ -19,7 +19,8 @@
   },
   "dependencies": {
     "@prisma/orm-extension-pgvector": "8.0.0-rc.29",
-    "@prisma/orm-postgres": "8.0.0-rc.29"
+    "@prisma/orm-postgres": "8.0.0-rc.29",
+    "@prisma/orm-postgres-contrib": "^8.0.1"
   },
   "exports": {
     ".": {
@@ -30,5 +31,5 @@
       "types": "./dist/domains/*.d.ts",
       "import": "./dist/domains/*.js"
     }
-  } 
+  }
 }

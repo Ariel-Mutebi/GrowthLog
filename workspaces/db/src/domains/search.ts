@@ -1,4 +1,55 @@
 import type { PrismaClient } from '../types.js';
+import { and, or } from '@prisma/orm-postgres/orm-client';
+
+interface AuthorSearch {
+  term: string;
+  limit: number;
+}
+
+interface AuthorResult {
+  id: string;
+  username: string;
+  forename: string;
+  surname: string;
+  bio: string | null;
+}
+
+const MAX_WORDS = 5;
+
+/** Escapes LIKE wildcards so user input matches literally. */
+function containsPattern(word: string): string {
+  return `%${word.replace(/[\\%_]/g, '\\$&')}%`;
+}
+
+/** Find authors based on keyword search. */
+export async function authorSearch(db: PrismaClient, data: AuthorSearch): Promise<AuthorResult[]> {
+  const words = data.term.trim().split(/\s+/).filter(Boolean).slice(0, MAX_WORDS);
+
+  if (words.length === 0) {
+    return [];
+  }
+
+  const patterns = words.map(containsPattern);
+  
+  return await db.orm.public.User
+    .where((u) => u.deletedAt.isNull())
+    .where((u) =>
+      and(
+        ...patterns.map((pattern) =>
+          or(
+            u.username.ilike(pattern),
+            u.forename.ilike(pattern),
+            u.surname.ilike(pattern),
+            u.bio.ilike(pattern),
+          ),
+        ),
+      ),
+    )
+    .select('id', 'username', 'forename', 'surname', 'bio')
+    .orderBy((u) => u.username.asc())
+    .limit(data.limit)
+    .all();
+}
 
 interface Seed {
   postId: string;

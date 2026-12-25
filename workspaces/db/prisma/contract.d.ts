@@ -6,6 +6,7 @@ import type {
   ParameterizedOutputTypesForTypeParams as PgVectorParameterizedOutputTypes,
 } from '@prisma/orm-extension-pgvector/codec-types';
 import type { QueryOperationTypes as PgVectorQueryOperationTypes } from '@prisma/orm-extension-pgvector/operation-types';
+import type { QueryOperationTypes as PgTrgmQueryOperationTypes } from '@prisma/orm-postgres-contrib/pg_trgm/operation-types';
 import type {
   CodecTypes as PgTypes,
   ColumnTypesFromStorage,
@@ -23,7 +24,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'5a173dd79f7f5faa6d585d9f15327f1ea93f8b478c6a66a4c806336c85be6b2a'>;
+  StorageHashBase<'47b15150c5349b9852b681845c3a0480ffa79776fe1aeab5f4dba86b8463a87c'>;
 export type ExecutionHash =
   ExecutionHashBase<'6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9'>;
 export type ProfileHash =
@@ -32,7 +33,9 @@ export type ProfileHash =
 export type CodecTypes = PgTypes & PgVectorTypes;
 export type LaneCodecTypes = CodecTypes;
 export type QueryOperationTypes =
-  PgTargetQueryOps<CodecTypes> | PgVectorQueryOperationTypes<CodecTypes>;
+  | PgTargetQueryOps<CodecTypes>
+  | PgTrgmQueryOperationTypes<CodecTypes>
+  | PgVectorQueryOperationTypes<CodecTypes>;
 export type AggregateTypes = {
   readonly avg: {
     readonly byCodec: {
@@ -2008,7 +2011,36 @@ type ContractBase = Omit<
                 { readonly columns: readonly ['email'] },
                 { readonly columns: readonly ['username'] },
               ];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'user_bio_trgm_88f7443b';
+                  readonly prefix: 'user_bio_trgm';
+                  readonly expression: '"bio" gin_trgm_ops';
+                  readonly unique: false;
+                  readonly type: 'gin';
+                },
+                {
+                  readonly name: 'user_forename_trgm_b45e35a5';
+                  readonly prefix: 'user_forename_trgm';
+                  readonly expression: '"forename" gin_trgm_ops';
+                  readonly unique: false;
+                  readonly type: 'gin';
+                },
+                {
+                  readonly name: 'user_surname_trgm_8d8d1804';
+                  readonly prefix: 'user_surname_trgm';
+                  readonly expression: '"surname" gin_trgm_ops';
+                  readonly unique: false;
+                  readonly type: 'gin';
+                },
+                {
+                  readonly name: 'user_username_trgm_6216685c';
+                  readonly prefix: 'user_username_trgm';
+                  readonly expression: '"username" gin_trgm_ops';
+                  readonly unique: false;
+                  readonly type: 'gin';
+                },
+              ];
               foreignKeys: readonly [];
             };
           };
@@ -3637,6 +3669,13 @@ type ContractBase = Omit<
     | 'db.scalarList'
   )[];
   readonly extensions: {
+    readonly pg_trgm: {
+      readonly familyId: 'sql';
+      readonly id: 'pg_trgm';
+      readonly kind: 'extension';
+      readonly targetId: 'postgres';
+      readonly version: '0.0.1';
+    };
     readonly pgvector: {
       readonly familyId: 'sql';
       readonly id: 'pgvector';
