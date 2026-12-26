@@ -64,9 +64,9 @@ const Profile = Type.Object({
   bio: BioInput,
 });
 
-export const GetSettings = {
-  summary: 'Get settings',
-  description: 'Get your account settings',
+export const GetProfile = {
+  summary: 'Get profile',
+  description: 'Get your account\'s public profile settings',
   tags,
   security,
   response: {

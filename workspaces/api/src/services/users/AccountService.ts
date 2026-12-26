@@ -8,6 +8,7 @@ import { EmailConflictError } from './shared/errors.js';
 
 import type { PrismaClient } from '@growthlog/db';
 import type { Emailer } from '@growthlog/jobs';
+import type { Profile, ProfileUpdateData } from '@growthlog/db/account';
 
 interface SignUpData {
   forename: string;
@@ -77,5 +78,13 @@ export class AccountService {
 
   public async verifyEmail(code: string): Promise<void> {
     await account.verifyEmail(this.db, sha256(code));
+  }
+
+  public async getProfile(id: string): Promise<Profile> {
+    return await account.getProfile(this.db, id);
+  }
+
+  public async updateProfile(data: ProfileUpdateData): Promise<void> {
+    await account.updateProfile(this.db, data);
   }
 }

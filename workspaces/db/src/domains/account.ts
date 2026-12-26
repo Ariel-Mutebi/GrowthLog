@@ -1,14 +1,12 @@
-import { withConflicts, InvalidCode } from '../errors.js';
+import { withConflicts, InvalidCode, NotFound } from '../errors.js';
 import type { PrismaClient } from '../types.js';
-
-// Database functions for creating and managing your own account.
 
 interface SignUpData {
   forename: string;
   surname: string;
   username: string;
   email: string;
-  password: string; // hashed at service layer
+  password: string;
 }
 
 /** Create an account. */
@@ -88,20 +86,52 @@ export async function verifyEmail(db: PrismaClient, hash: string): Promise<void>
   });
 }
 
-interface PublicData {
-  id: string;
+export interface Profile {
   forename: string;
   surname: string;
-  bio: string;
+  username: string;
+  avatarKey: string | undefined;
+  bio: string | null;
+}
+
+/** Base fields for a user profile. */
+export const profileFragment = (db: PrismaClient) =>
+  db.orm.public.User.fragment((user) => 
+    user
+      .select('id', 'forename', 'surname', 'username', 'bio')
+      .include('avatar', (avatar) => avatar.include('image', (image) => image.select('key'))),
+  );
+
+export async function getProfile(db: PrismaClient, id: string): Promise<Profile> {
+  const user = await db.orm.public.User
+    .with(profileFragment(db))
+    .where({ id })
+    .first();
+  
+  if (!user) throw new NotFound();
+  const { avatar, ...rest } = user;
+
+  return {
+    ...rest,
+    avatarKey: avatar?.image?.key,
+  };
+}
+
+export interface ProfileUpdateData {
+  id: string;
+  forename?: string;
+  surname?: string;
+  username?: string;
+  bio?: string;
 }
 
 /** Update a user's first name, last name, username, and bio. */
-export async function updatePublicData(db: PrismaClient, data: PublicData): Promise<void> {
-  const { id, ...publicData } = data;
+export async function updateProfile(db: PrismaClient, data: ProfileUpdateData): Promise<void> {
+  const { id, ...profileData } = data;
 
   await db.orm.public.User
     .where({ id })
-    .updateFirst(publicData);
+    .updateFirst(profileData);
 }
 
 /** Get a user's current password (for authorising changes to password or email). */
