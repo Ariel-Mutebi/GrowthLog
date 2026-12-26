@@ -36,6 +36,8 @@ export const envDefinitions = {
   SMTP_PASS: z.string(),
   FROM_EMAIL: z.string(),
   WEB_ENDPOINT: z.string(),
+
+  MODEL_CACHE_DIR: z.string(),
 } satisfies Record<string, z.ZodType>;
 
 export type EnvKey = keyof typeof envDefinitions;

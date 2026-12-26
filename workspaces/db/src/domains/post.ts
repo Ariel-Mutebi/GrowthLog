@@ -184,7 +184,9 @@ export async function saveEmbedding(db: PrismaClient, data: EmbeddingData): Prom
     await tx.orm.public.PostEmbedding
       .upsert({
         create: {
-          ...data,
+          postId,
+          embedding,
+          modelVersion,
           indexedAt: new Date(),
         },
         update: {

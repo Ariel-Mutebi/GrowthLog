@@ -1,0 +1,11 @@
+{
+  "name": "@growthlog/model",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@growthlog/env": "workspace:*"
+  }
+}
