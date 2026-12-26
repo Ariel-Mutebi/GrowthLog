@@ -28,7 +28,7 @@ function conflictedField(error: unknown): string | undefined {
 }
 
 /** Runs a query, turning unique violations into UniqueConflictError. */
-export async function withConflicts<T>(query: () => PromiseLike<T>): Promise<T> {
+export async function withConflicts<T>(query: () => Promise<T>): Promise<T> {
   try {
     return await query();
   } catch (error) {

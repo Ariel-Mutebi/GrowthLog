@@ -9,4 +9,4 @@ export class WeakPasswordError extends Error {
   constructor(public readonly suggestions: readonly string[]) {
     super();
   }
-};
+}

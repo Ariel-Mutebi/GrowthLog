@@ -12,10 +12,12 @@ interface SignUpData {
 }
 
 /** Create an account. */
-export async function create(db: PrismaClient, data: SignUpData): Promise<void> {
-  withConflicts(async () => {
-    await db.orm.public.User.create(data);
-  });
+export async function create(db: PrismaClient, data: SignUpData): Promise<{ id: string }> {
+  return await withConflicts(async () =>
+    db.orm.public.User
+      .select('id')
+      .create(data),
+  );
 }
 
 interface LoginData {
