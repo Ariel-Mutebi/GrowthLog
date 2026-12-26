@@ -1,8 +1,6 @@
 import { withConflicts, UniqueConflictError, NotFound } from '../errors.js';
 import type { PrismaClient } from '../types.js';
 import type { ListedPost } from './post.js';
-import type { Profile } from './account.js';
-import { profileFragment } from './account.js';
 
 interface LikeData {
   userId: string;
@@ -41,16 +39,21 @@ export async function unfollow(db: PrismaClient, data: FollowData): Promise<void
   await db.orm.public.Follow.where(data).deleteFirst();
 }
 
-interface ProfilePage extends Profile {
+interface Profile {
   id: string;
+  forename: string;
+  surname: string;
+  avatarKey: string | undefined;
+  bio: string | null;
   posts: ListedPost[];
 }
 
 /** Get a user's public profile. */
-export async function getProfilePage(db: PrismaClient, username: string): Promise<ProfilePage> {
+export async function getProfile(db: PrismaClient, username: string): Promise<Profile> {
   const profile = await db.orm.public.User
     .where({ username })
-    .with(profileFragment(db))
+    .select('id', 'forename', 'surname', 'bio')
+    .include('avatar', (avatar) => avatar.include('image', (image) => image.select('key')))
     .include('posts', (posts) =>
       posts
         .select('id', 'slug', 'title', 'hook', 'readingTime', 'publishedAt')

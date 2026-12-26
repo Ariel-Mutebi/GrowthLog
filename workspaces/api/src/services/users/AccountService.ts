@@ -2,13 +2,16 @@ import { hash } from 'bcrypt';
 import slugify from 'slugify';
 import { UniqueConflictError } from '@growthlog/db';
 import * as account from '@growthlog/db/account';
-import { CODE_WINDOW_MILLISECONDS, HASHING_ROUNDS } from './shared/constants.js';
+import { getAvatar } from '@growthlog/db/image';
+import { CODE_WINDOW_MS, HASHING_ROUNDS } from './shared/constants.js';
 import { assertStrongPassword, createCode, sha256 } from './shared/helpers.js';
 import { EmailConflictError } from './shared/errors.js';
+import { PasswordService } from './PasswordService.js';
 
+import type { RedisClientType } from 'redis';
 import type { PrismaClient } from '@growthlog/db';
 import type { Emailer } from '@growthlog/jobs';
-import type { Profile, ProfileUpdateData } from '@growthlog/db/account';
+import type { Settings, ProfileUpdateData } from '@growthlog/db/account';
 
 interface SignUpData {
   forename: string;
@@ -22,11 +25,33 @@ interface EmailVerificationRequest {
   email: string;
 }
 
+interface EmailChangeRequest {
+  userId: string;
+  newEmail: string;
+  currentPassword: string;
+}
+
+interface ChangePasswordData {
+  userId: string;
+  newPassword: string;
+  currentPassword: string;
+}
+
 export class AccountService {
+  private readonly db: PrismaClient;
+  private readonly emailer: Emailer;
+  private readonly password: PasswordService;
+
   constructor (
-    private readonly db: PrismaClient,
-    private readonly emailer: Emailer,
-  ) {}
+    db: PrismaClient,
+    emailer: Emailer,
+    redis: RedisClientType,
+    prefix = '',
+  ) {
+    this.db = db;
+    this.emailer = emailer;
+    this.password = new PasswordService(db, redis, prefix);
+  }
 
   public async create(data: SignUpData): Promise<{ id: string }> {
     const { forename, surname, email, password } = data;
@@ -70,7 +95,7 @@ export class AccountService {
       userId,
       email,
       hash: sha256(code),
-      expiresAt: new Date(Date.now() + CODE_WINDOW_MILLISECONDS),
+      expiresAt: new Date(Date.now() + CODE_WINDOW_MS),
     });
 
     await this.emailer.sendVerificationEmail({ userId, code });
@@ -80,11 +105,44 @@ export class AccountService {
     await account.verifyEmail(this.db, sha256(code));
   }
 
-  public async getProfile(id: string): Promise<Profile> {
-    return await account.getProfile(this.db, id);
+  public async getAvatarKey(userId: string): Promise<{ key: string }> {
+    const { key } = await getAvatar(this.db, { userId });
+    return { key };
+  }
+
+  public async getSettings(id: string): Promise<Settings> {
+    return await account.getSettings(this.db, id);
   }
 
   public async updateProfile(data: ProfileUpdateData): Promise<void> {
     await account.updateProfile(this.db, data);
+  }
+
+  public async requestEmailChange(data: EmailChangeRequest): Promise<void> {
+    const { userId, newEmail, currentPassword } = data;
+
+    await this.password.verify(userId, currentPassword);
+
+    const code = createCode(6);
+
+    await account.requestEmailVerification(this.db, {
+      userId,
+      email: newEmail,
+      hash: sha256(code),
+      expiresAt: new Date(Date.now() + CODE_WINDOW_MS),
+    });
+
+    await this.emailer.sendVerificationEmail({ userId, code });
+  }
+
+  public async changePassword(data: ChangePasswordData): Promise<void> {
+    const { userId, currentPassword, newPassword } = data;
+
+    await this.password.verify(userId, currentPassword);
+
+    await account.updatePassword(this.db, {
+      id: userId,
+      password: newPassword,
+    });
   }
 }

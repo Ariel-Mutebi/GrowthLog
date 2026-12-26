@@ -3,6 +3,7 @@ import type { FastifySchema } from 'fastify';
 import { security } from './shared/constants.js';
 import { BioInput, Code, CUID, Email, NameInput, Password, Token, Username } from './shared/inputs.js';
 import { BadRequest, Conflict, RateLimited, InternalServerError, Unauthorised, Forbidden } from './shared/responses.js';
+import { OptionalDate } from './shared/date.js';
 
 const tags = ['Account'];
 
@@ -65,12 +66,18 @@ const Profile = Type.Object({
 });
 
 export const GetProfile = {
-  summary: 'Get profile',
-  description: 'Get your account\'s public profile settings',
+  summary: 'Get settings',
+  description: 'Get your account\'s settings',
   tags,
   security,
   response: {
-    200: Profile,
+    200: Type.Union([
+      Profile,
+      Type.Object({
+        email: Email,
+        sessionsRevokedAt: OptionalDate,
+      }),
+    ]),
     401: Unauthorised,
     429: RateLimited,
     500: InternalServerError,
@@ -85,21 +92,6 @@ export const UpdateProfile = {
   security,
   response: {
     204: Type.Null(),
-    401: Unauthorised,
-    429: RateLimited,
-    500: InternalServerError,
-  },
-} satisfies FastifySchema;
-
-export const GetEmail = {
-  summary: 'Get email',
-  description: 'Get your account\'s email',
-  tags,
-  security,
-  response: {
-    200: Type.Object({
-      email: Email,
-    }),
     401: Unauthorised,
     429: RateLimited,
     500: InternalServerError,

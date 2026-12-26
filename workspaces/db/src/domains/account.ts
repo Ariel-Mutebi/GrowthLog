@@ -86,25 +86,21 @@ export async function verifyEmail(db: PrismaClient, hash: string): Promise<void>
   });
 }
 
-export interface Profile {
+export interface Settings {
   forename: string;
   surname: string;
   username: string;
-  avatarKey: string | undefined;
+  email: string;
   bio: string | null;
+  avatarKey: string | undefined;
+  sessionsRevokedAt: Date | null;
 }
 
-/** Base fields for a user profile. */
-export const profileFragment = (db: PrismaClient) =>
-  db.orm.public.User.fragment((user) => 
-    user
-      .select('id', 'forename', 'surname', 'username', 'bio')
-      .include('avatar', (avatar) => avatar.include('image', (image) => image.select('key'))),
-  );
-
-export async function getProfile(db: PrismaClient, id: string): Promise<Profile> {
+/** Get a user's account settings. */
+export async function getSettings(db: PrismaClient, id: string): Promise<Settings> {
   const user = await db.orm.public.User
-    .with(profileFragment(db))
+    .select('id', 'forename', 'surname', 'username', 'bio', 'email', 'sessionsRevokedAt')
+    .include('avatar', (avatar) => avatar.include('image', (image) => image.select('key')))
     .where({ id })
     .first();
   
@@ -135,13 +131,11 @@ export async function updateProfile(db: PrismaClient, data: ProfileUpdateData): 
 }
 
 /** Get a user's current password (for authorising changes to password or email). */
-export async function getPassword(db: PrismaClient, id: string): Promise<string> {
-  const { password } = await db.orm.public.User
-    .where({ id })
+export async function getPassword(db: PrismaClient, id: string): Promise<{ password: string }> {
+  return await db.orm.public.User
+    .where({ id, deletedAt: null })
     .select('password')
     .firstOrThrow();
-
-  return password;
 }
 
 interface UpdatePasswordData {
