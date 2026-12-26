@@ -1,8 +1,8 @@
 import { Type } from '@sinclair/typebox';
-import { SerializableDate } from './date.js';
-import { NameInput, Username, BioInput, Email, NonEmpty } from './inputs.js';
+import { SerializableDate } from './shared/date.js';
+import { NameInput, Username, BioInput, Email, NonEmpty } from './shared/inputs.js';
 
-import type { TypeBoxModel } from './mapping.js';
+import type { TypeBoxModel } from './shared/mapping.js';
 import type {
   Editable,
   IdentityProof,

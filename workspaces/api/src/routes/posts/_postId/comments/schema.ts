@@ -1,12 +1,12 @@
 import { Type } from '@sinclair/typebox';
-import { CUID, NonEmpty } from '@/typebox/inputs.js';
-import { security } from '@/typebox/constants.js';
-import { SerializableDate } from '@/typebox/date.js';
+import { CUID, NonEmpty } from '@/schema/shared/inputs.js';
+import { security } from '@/schema/shared/constants.js';
+import { SerializableDate } from '@/schema/shared/date.js';
 
 import type { FastifySchema } from 'fastify';
-import type { TypeBoxModel } from '@/typebox/mapping.js';
+import type { TypeBoxModel } from '@/schema/shared/mapping.js';
 import type { Comment } from '@/services/posts/shared/interfaces.js';
-import { generalErrorResponses, meErrorResponses, NotFound } from '@/typebox/responses.js';
+import { generalErrorResponses, meErrorResponses, NotFound } from '@/schema/shared/responses.js';
 
 const params = Type.Object({ postId: CUID });
 

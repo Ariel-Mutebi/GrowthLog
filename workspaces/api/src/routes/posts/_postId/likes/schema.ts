@@ -1,8 +1,8 @@
 import type { FastifySchema } from 'fastify';
 import { Type } from '@sinclair/typebox';
-import { CUID } from '@/typebox/inputs.js';
-import { security } from '@/typebox/constants.js';
-import { generalErrorResponses, NotFound } from '@/typebox/responses.js';
+import { CUID } from '@/schema/shared/inputs.js';
+import { security } from '@/schema/shared/constants.js';
+import { generalErrorResponses, NotFound } from '@/schema/shared/responses.js';
 
 const tags = ['Post', 'Likes'];
 const params = Type.Object({ postId: CUID });

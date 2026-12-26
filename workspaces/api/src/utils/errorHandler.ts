@@ -1,6 +1,6 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import type { Static } from '@sinclair/typebox';
-import type { BadRequest, InternalServerError, RateLimited } from '../typebox/responses.js';
+import type { BadRequest, InternalServerError, RateLimited } from '../schema/shared/responses.js';
 
 interface Error {
   statusCode?: number;

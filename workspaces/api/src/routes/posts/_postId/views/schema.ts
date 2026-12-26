@@ -1,8 +1,8 @@
 import { Type } from '@sinclair/typebox';
 import type { FastifySchema } from 'fastify';
-import { CUID } from '@/typebox/inputs.js';
-import { security } from '@/typebox/constants.js';
-import { meErrorResponses } from '@/typebox/responses.js';
+import { CUID } from '@/schema/shared/inputs.js';
+import { security } from '@/schema/shared/constants.js';
+import { meErrorResponses } from '@/schema/shared/responses.js';
 
 export const View = {
   summary: 'Save view',

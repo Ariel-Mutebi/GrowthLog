@@ -1,10 +1,10 @@
 import { Type } from '@sinclair/typebox';
-import { Slug } from '@/typebox/inputs.js';
-import { SerializableDate } from '@/typebox/date.js';
-import { generalErrorResponses, NotFound } from '@/typebox/responses.js';
+import { Slug } from '@/schema/shared/inputs.js';
+import { SerializableDate } from '@/schema/shared/date.js';
+import { generalErrorResponses, NotFound } from '@/schema/shared/responses.js';
 
 import type { FastifySchema } from 'fastify';
-import type { TypeBoxModel } from '@/typebox/mapping.js';
+import type { TypeBoxModel } from '@/schema/shared/mapping.js';
 import type { FeedView, ReadingView } from '@/services/posts/shared/interfaces.js';
 
 const Author = Type.Object({

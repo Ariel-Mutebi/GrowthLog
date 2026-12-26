@@ -1,7 +1,7 @@
 import { Type } from '@sinclair/typebox';
 import type { FastifySchema } from 'fastify';
-import { security } from '../../../typebox/constants.js';
-import { RateLimited } from '../../../typebox/responses.js';
+import { security } from '../../../schema/shared/constants.js';
+import { RateLimited } from '../../../schema/shared/responses.js';
 
 export const Handoff = {
   summary: 'Hand-off',

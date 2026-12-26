@@ -1,9 +1,9 @@
 import type { FastifySchema } from 'fastify';
 import { Type } from '@sinclair/typebox';
-import { security } from '../../typebox/constants.js';
-import { PersonalObject } from '../../typebox/users.js';
-import { EditableFields, IdentityObject } from '../../typebox/users.js';
-import { BadRequest, Conflict, Forbidden, Locked, meErrorResponses } from '../../typebox/responses.js';
+import { security } from '../../schema/shared/constants.js';
+import { PersonalObject } from '../../schema/users.js';
+import { EditableFields, IdentityObject } from '../../schema/users.js';
+import { BadRequest, Conflict, Forbidden, Locked, meErrorResponses } from '../../schema/shared/responses.js';
 
 const tags = ['Me'];
 

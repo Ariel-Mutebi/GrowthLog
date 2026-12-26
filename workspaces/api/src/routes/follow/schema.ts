@@ -1,9 +1,9 @@
 import { Type } from '@sinclair/typebox';
 import type { FastifySchema } from 'fastify';
-import { CUID } from '@/typebox/inputs.js';
-import { security } from '../../typebox/constants.js';
-import { PublicUserObject } from '../../typebox/users.js';
-import { BadRequest, NotFound, Unauthorized, generalErrorResponses } from '../../typebox/responses.js';
+import { CUID } from '@/schema/shared/inputs.js';
+import { security } from '../../schema/shared/constants.js';
+import { PublicUserObject } from '../../schema/users.js';
+import { BadRequest, NotFound, Unauthorised, generalErrorResponses } from '../../schema/shared/responses.js';
 
 const tags = ['Followers'];
 
@@ -17,7 +17,7 @@ export const Follow = {
   }),
   response: {
     204: Type.Null(),
-    401: Unauthorized,
+    401: Unauthorised,
     400: BadRequest,
     404: NotFound,
     ...generalErrorResponses,
@@ -34,7 +34,7 @@ export const Unfollow = {
   }),
   response: {
     204: Type.Null(),
-    401: Unauthorized,
+    401: Unauthorised,
     ...generalErrorResponses,
   },
 } satisfies FastifySchema;

@@ -1,9 +1,9 @@
 import { Type } from '@sinclair/typebox';
-import { TagInput } from '@/typebox/inputs.js';
-import { generalErrorResponses } from '@/typebox/responses.js';
+import { TagInput } from '@/schema/shared/inputs.js';
+import { generalErrorResponses } from '@/schema/shared/responses.js';
 
 import type { FastifySchema } from 'fastify';
-import type { TypeBoxModel } from '@/typebox/mapping.js';
+import type { TypeBoxModel } from '@/schema/shared/mapping.js';
 import type { TagSuggestion } from '@/services/TagService.js';
 
 const TagSuggestionObject = Type.Object({

@@ -2,7 +2,7 @@ import fp from 'fastify-plugin';
 import { PostNotFoundError } from '@/services/posts/shared/errors.js';
 
 import type { Static } from '@sinclair/typebox';
-import type { NotFound } from '@/typebox/responses.js';
+import type { NotFound } from '@/schema/shared/responses.js';
 
 export default fp(async (app) => {
   app.setErrorHandler((error, req, res) => {

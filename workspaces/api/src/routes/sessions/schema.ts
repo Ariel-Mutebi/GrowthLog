@@ -1,7 +1,7 @@
 import type { FastifySchema } from 'fastify';
 import { Type } from '@sinclair/typebox';
-import { PersonalObject } from '../../typebox/users.js';
-import { meErrorResponses } from '../../typebox/responses.js';
+import { PersonalObject } from '../../schema/users.js';
+import { meErrorResponses } from '../../schema/shared/responses.js';
 
 export const CreateSessionSchema = {
   summary: 'Log in',

@@ -1,15 +1,15 @@
 import { Type } from '@sinclair/typebox';
-import { CUID, Slug, Title, TagInput, Hook } from '@/typebox/inputs.js';
+import { CUID, Slug, Title, TagInput, Hook } from '@/schema/shared/inputs.js';
 import {
   Conflict,
   meErrorResponses,
   NotFound,
   UnprocessableEntity,
-} from '@/typebox/responses.js';
-import { security } from '@/typebox/constants.js';
+} from '@/schema/shared/responses.js';
+import { security } from '@/schema/shared/constants.js';
 
 import type { FastifySchema } from 'fastify';
-import type { TypeBoxModel } from '@/typebox/mapping.js';
+import type { TypeBoxModel } from '@/schema/shared/mapping.js';
 import type { PrePublishDefaults, PublishSnapshot } from '@/services/posts/PublishService.js';
 
 const tags = ['Draft', 'Publish'];

@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest, PassportUser, preHa
 import type { Static } from '@sinclair/typebox';
 import type { LoginFailure } from '../services/users/AuthService.js';
 import type { Personal } from '../services/users/shared/interfaces.js';
-import type { Locked, Unauthorized } from '../typebox/responses.js';
+import type { Locked, Unauthorised } from '../schema/shared/responses.js';
 
 export const isLoggedIn: preHandlerHookHandler = async (req, reply) => {
   if (!req.user) {
@@ -39,12 +39,12 @@ export const localStrategy = (app: FastifyInstance): preHandlerHookHandler =>
           return res.code(401).send({
             error: 'Unauthorized',
             message: 'Account permanently deleted',
-          } satisfies Static<typeof Unauthorized>);
+          } satisfies Static<typeof Unauthorised>);
         case 'invalid':
           return res.code(401).send({
             error: 'Unauthorized',
             message: 'Invalid email or password',
-          } satisfies Static<typeof Unauthorized>);
+          } satisfies Static<typeof Unauthorised>);
         default: {
           const unreachable: never = failure;
           throw new Error(`Unhandled login failure: ${String(unreachable)}`);

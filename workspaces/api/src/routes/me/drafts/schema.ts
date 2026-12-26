@@ -1,11 +1,11 @@
 import { Type } from '@sinclair/typebox';
-import { CUID } from '@/typebox/inputs.js';
-import { security } from '@/typebox/constants.js';
-import { meErrorResponses } from '@/typebox/responses.js';
-import { OptionalDate, SerializableDate } from '@/typebox/date.js';
+import { CUID } from '@/schema/shared/inputs.js';
+import { security } from '@/schema/shared/constants.js';
+import { meErrorResponses } from '@/schema/shared/responses.js';
+import { OptionalDate, SerializableDate } from '@/schema/shared/date.js';
 
 import type { FastifySchema } from 'fastify';
-import type { TypeBoxModel } from '@/typebox/mapping.js';
+import type { TypeBoxModel } from '@/schema/shared/mapping.js';
 import type { DraftMetadata } from '@/services/posts/shared/interfaces.js';
 
 export const DraftMetadataObject = Type.Object({

@@ -4,12 +4,12 @@ import {
   BadRequest,
   Conflict,
   NotFound,
-  Unauthorized,
+  Unauthorised,
   generalErrorResponses,
-} from '@/typebox/responses.js';
-import { CUID } from '@/typebox/inputs.js';
-import { TagInput } from '@/typebox/inputs.js';
-import { EditableFields, PersonalObject, PublicUserObject } from '@/typebox/users.js';
+} from '@/schema/shared/responses.js';
+import { CUID } from '@/schema/shared/inputs.js';
+import { TagInput } from '@/schema/shared/inputs.js';
+import { EditableFields, PersonalObject, PublicUserObject } from '@/schema/users.js';
 
 export const Register = {
   summary: 'Register',
@@ -33,7 +33,7 @@ export const GetUser = {
   }),
   response: {
     200: PublicUserObject,
-    401: Unauthorized,
+    401: Unauthorised,
     404: NotFound,
     ...generalErrorResponses,
   },

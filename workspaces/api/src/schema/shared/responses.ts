@@ -10,7 +10,7 @@ export const NotFound = Type.Object({
   message: Type.String(),
 });
 
-export const Unauthorized = Type.Object({
+export const Unauthorised = Type.Object({
   error: Type.Literal('Unauthorized'),
   message: Type.String(),
 });
@@ -55,5 +55,5 @@ export const generalErrorResponses = {
 
 export const meErrorResponses = {
   ...generalErrorResponses,
-  401: Unauthorized,
+  401: Unauthorised,
 };

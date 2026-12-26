@@ -1,8 +1,8 @@
 import { Type } from '@sinclair/typebox';
 import type { FastifySchema } from 'fastify';
-import { security } from '@/typebox/constants.js';
-import { CUID, NonEmpty } from '@/typebox/inputs.js';
-import { Forbidden, generalErrorResponses, meErrorResponses, NotFound } from '@/typebox/responses.js';
+import { security } from '@/schema/shared/constants.js';
+import { CUID, NonEmpty } from '@/schema/shared/inputs.js';
+import { Forbidden, generalErrorResponses, meErrorResponses, NotFound } from '@/schema/shared/responses.js';
 import { CommentObject, CommentQuery } from '../schema.js';
 
 const params = Type.Object({

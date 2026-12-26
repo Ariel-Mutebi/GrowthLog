@@ -1,7 +1,7 @@
 import { Type } from '@sinclair/typebox';
 import type { FastifySchema } from 'fastify';
-import { security } from '@/typebox/constants.js';
-import { BadRequest, meErrorResponses } from '@/typebox/responses.js';
+import { security } from '@/schema/shared/constants.js';
+import { BadRequest, meErrorResponses } from '@/schema/shared/responses.js';
 
 export const RequestSchema = {
   summary: 'Request email verification',

@@ -1,12 +1,12 @@
 import { Type } from '@sinclair/typebox';
-import { CUID, Title } from '@/typebox/inputs.js';
+import { CUID, Title } from '@/schema/shared/inputs.js';
 import {
   BadRequest,
   Conflict,
   meErrorResponses,
   NotFound,
-} from '@/typebox/responses.js';
-import { security } from '@/typebox/constants.js';
+} from '@/schema/shared/responses.js';
+import { security } from '@/schema/shared/constants.js';
 
 import type { FastifySchema } from 'fastify';
 import { DraftMetadataObject } from '../schema.js';
