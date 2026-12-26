@@ -8,7 +8,7 @@
     "format": "prisma contract format",
     "migration:plan": "prisma migration plan",
     "db:update": "prisma db update",
-    "migrate:deploy": "prisma db migrate"
+    "migrate": "prisma db migrate"
   },
   "devDependencies": {
     "@growthlog/env": "workspace:*",
