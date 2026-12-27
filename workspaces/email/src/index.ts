@@ -1,4 +1,3 @@
-export { changeEmail, type ChangeEmailParams } from './templates/changeEmail.js';
-export { resetPassword, type ResetPasswordParams } from './templates/resetPassword.js';
-export { verifyEmailMessage as verifyEmail, type VerifyEmailParams } from './templates/verifyEmail.js';
-export type { Email } from './types.js';
+export { changeEmailMessage } from './templates/changeEmail.js';
+export { resetPasswordMessage } from './templates/resetPassword.js';
+export { verifyEmailMessage } from './templates/verifyEmail.js';

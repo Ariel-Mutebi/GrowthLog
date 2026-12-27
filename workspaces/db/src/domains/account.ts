@@ -61,13 +61,13 @@ export async function requestEmailVerification(db: PrismaClient, data: EmailVeri
   });
 }
 
-interface EmailVerificationMessage {
+interface EmailMessage {
   email: string;
   forename: string;
 }
 
 /** Get data needed to send the email verification message.  */
-export async function getVerificationEmail(db: PrismaClient, userId: string): Promise<EmailVerificationMessage> {
+export async function getEmailMessageData(db: PrismaClient, userId: string): Promise<EmailMessage> {
   const message = await db.orm.public.EmailVerification
     .where({ userId })
     .select('email')
@@ -79,6 +79,27 @@ export async function getVerificationEmail(db: PrismaClient, userId: string): Pr
   return {
     email: message.email,
     forename: message.user.forename,
+  };
+}
+
+interface EmailChangeMessage {
+  newEmail: string;
+  oldEmail: string;
+}
+
+/** Get data needed to send a change email message. */
+export async function getChangeEmail(db: PrismaClient, userId: string): Promise<EmailChangeMessage> {
+  const message = await db.orm.public.EmailVerification
+    .where({ userId })
+    .select('email')
+    .include('user', (user) => user.select('email'))
+    .first();
+
+  if (!message || !message.user) throw new NotFound();
+
+  return {
+    oldEmail: message.user.email,
+    newEmail: message.email,
   };
 }
 

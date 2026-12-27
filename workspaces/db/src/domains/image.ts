@@ -175,8 +175,6 @@ export async function markFailed(db: PrismaClient, id: string): Promise<void> {
     .updateFirst({ status: 'FAILED' });
 }
 
-// FOR BACKGROUND JOBS ONLY.
-
 /**
  * Get images which have been orphaned, marked as failed, or
  * or not yet uploaded, and were created before the cut-off.

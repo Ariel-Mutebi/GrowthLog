@@ -1,7 +1,7 @@
 import { compileActionEmail } from '../compile.js';
 import type { Email } from '../types.js';
 
-export interface ChangeEmailParams {
+interface ChangeEmailParams {
   oldEmail: string;
   newEmail: string;
   url: string;
@@ -9,7 +9,7 @@ export interface ChangeEmailParams {
 }
 
 /** Sent to the new address to confirm an email change. */
-export function changeEmail({ oldEmail, newEmail, url, expiresIn }: ChangeEmailParams): Promise<Email> {
+export function changeEmailMessage({ oldEmail, newEmail, url, expiresIn }: ChangeEmailParams): Promise<Email> {
   return compileActionEmail({
     subject: 'Confirm your new email address',
     preview: 'Finish moving your GrowthLog account to this address.',

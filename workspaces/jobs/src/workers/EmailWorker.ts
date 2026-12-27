@@ -1,7 +1,11 @@
 import { GrowthLogWorker } from './GrowthLogWorker.js';
 import nodemailer, { type Transporter } from 'nodemailer';
-import { getVerificationEmail } from '@growthlog/db/account';
-import { verifyEmail as verifyEmailMessage } from '@growthlog/email';
+import { getEmailMessageData, getChangeEmail } from '@growthlog/db/account';
+import {
+  verifyEmailMessage,
+  changeEmailMessage,
+  resetPasswordMessage,
+} from '@growthlog/email';
 
 import type { Logger } from 'pino';
 import type { RedisClientType } from 'redis';
@@ -35,6 +39,8 @@ export class EmailWorker extends GrowthLogWorker {
     });
 
     this.registry.set('send-verification-email', (data) => this.sendVerificationEmail(data as EmailJobData));
+    this.registry.set('send-change-email', (data) => this.sendChangeEmail(data as EmailJobData));
+    this.registry.set('send-reset-password', (data) => this.sendResetPassword(data as EmailJobData));
   }
 
   public async check() {
@@ -52,13 +58,46 @@ export class EmailWorker extends GrowthLogWorker {
   }
 
   private async sendVerificationEmail({ userId, code }: EmailJobData) {
-    const user = await getVerificationEmail(this.db, userId);
+    const user = await getEmailMessageData(this.db, userId);
 
     const message = await verifyEmailMessage({
       name: user.forename,
       code,
       expiresIn: '1 hour',
       url: `${this.WEB_ENDPOINT}/verify-email?code=${code}`,
+    });
+
+    await this.transporter.sendMail({
+      from: this.from,
+      to: user.email,
+      ...message,
+    });
+  }
+
+  private async sendChangeEmail({ userId, code }: EmailJobData) {
+    const user = await getChangeEmail(this.db, userId);
+
+    const message = await changeEmailMessage({
+      oldEmail: user.oldEmail,
+      newEmail: user.newEmail,
+      expiresIn: '1 hour',
+      url: `${this.WEB_ENDPOINT}/change-email?code=${code}`,
+    });
+
+    await this.transporter.sendMail({
+      from: this.from,
+      to: user.newEmail,
+      ...message,
+    });
+  }
+
+  private async sendResetPassword({ userId, code }: EmailJobData) {
+    const user = await getEmailMessageData(this.db, userId);
+
+    const message = await resetPasswordMessage({
+      name: user.forename,
+      expiresIn: '1 hour',
+      url: `${this.WEB_ENDPOINT}/reset-password?code=${code}`,
     });
 
     await this.transporter.sendMail({
