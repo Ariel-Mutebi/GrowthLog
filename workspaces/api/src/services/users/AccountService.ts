@@ -37,6 +37,16 @@ interface ChangePasswordData {
   currentPassword: string;
 }
 
+interface PasswordResetRequest {
+  userId: string;
+  currentPassword: string;
+}
+
+interface PasswordResetData {
+  code: string;
+  newPassword: string;
+}
+
 export class AccountService {
   private readonly db: PrismaClient;
   private readonly emailer: Emailer;
@@ -132,7 +142,7 @@ export class AccountService {
       expiresAt: new Date(Date.now() + CODE_WINDOW_MS),
     });
 
-    await this.emailer.sendVerificationEmail({ userId, code });
+    await this.emailer.sendChangeEmail({ userId, code });
   }
 
   public async changePassword(data: ChangePasswordData): Promise<void> {
@@ -144,5 +154,35 @@ export class AccountService {
       id: userId,
       password: newPassword,
     });
+  }
+
+  public async requestPasswordReset(data: PasswordResetRequest): Promise<void> {
+    const { userId, currentPassword } = data;
+
+    await this.password.verify(userId, currentPassword);
+
+    const code = createCode(6);
+
+    await account.requestPasswordReset(this.db, {
+      userId,
+      hash: sha256(code),
+      expiresAt: new Date(Date.now() + CODE_WINDOW_MS),
+    });
+
+    await this.emailer.sendResetPassword({ userId, code });
+  }
+
+  public async resetPassword(data: PasswordResetData): Promise<void> {
+    const { code, newPassword } = data;
+    const hash = sha256(code);
+
+    await account.resetPassword(this.db, {
+      hash,
+      password: newPassword,
+    });
+  }
+
+  public async delete(userId: string): Promise<void> {
+    await account.softDelete(this.db, userId);
   }
 }

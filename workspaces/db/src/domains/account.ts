@@ -197,7 +197,11 @@ export async function updatePassword(db: PrismaClient, data: UpdatePasswordData)
     });
 }
 
-type ResetPasswordRequest = Exclude<EmailVerificationRequest, 'email'>;
+interface ResetPasswordRequest {
+  userId: string;
+  hash: string;
+  expiresAt: Date;
+}
 
 /** Store a password reset code, replacing any pending one (forgot password workflow). */
 export async function requestPasswordReset(db: PrismaClient, data: ResetPasswordRequest): Promise<void> {

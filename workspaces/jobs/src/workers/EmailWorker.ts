@@ -63,7 +63,7 @@ export class EmailWorker extends GrowthLogWorker {
     const message = await verifyEmailMessage({
       name: user.forename,
       code,
-      expiresIn: '1 hour',
+      expiresIn: '10 minutes',
       url: `${this.WEB_ENDPOINT}/verify-email?code=${code}`,
     });
 
@@ -80,7 +80,7 @@ export class EmailWorker extends GrowthLogWorker {
     const message = await changeEmailMessage({
       oldEmail: user.oldEmail,
       newEmail: user.newEmail,
-      expiresIn: '1 hour',
+      expiresIn: '10 minutes',
       url: `${this.WEB_ENDPOINT}/change-email?code=${code}`,
     });
 
@@ -96,7 +96,7 @@ export class EmailWorker extends GrowthLogWorker {
 
     const message = await resetPasswordMessage({
       name: user.forename,
-      expiresIn: '1 hour',
+      expiresIn: '10 minutes',
       url: `${this.WEB_ENDPOINT}/reset-password?code=${code}`,
     });
 
