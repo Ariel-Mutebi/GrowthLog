@@ -5,7 +5,7 @@ import type {
   Cleaner,
   Emailer,
   PurgeUnusedImagesJobData,
-  VerificationEmailJobData,
+  EmailJobData,
 } from './types.js';
 
 class Adapter extends Queue {
@@ -29,7 +29,15 @@ export class EmailQueue extends Adapter implements Emailer {
     super('email', redis);
   }
 
-  async sendVerificationEmail(data: VerificationEmailJobData): Promise<void> {
+  async sendVerificationEmail(data: EmailJobData): Promise<void> {
     await this.add('send-verification-email', data, opts);
+  }
+
+  async sendChangeEmail(data: EmailJobData): Promise<void> {
+    await this.add('send-change-email', data, opts);
+  }
+
+  async sendResetPassword(data: EmailJobData): Promise<void> {
+    await this.add('send-reset-password', data, opts);
   }
 }

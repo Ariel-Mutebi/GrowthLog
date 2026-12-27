@@ -1,10 +1,12 @@
-export interface VerificationEmailJobData {
+export interface EmailJobData {
   userId: string;
   code: string;
 }
 
 export interface Emailer {
-  sendVerificationEmail(data: VerificationEmailJobData): Promise<void>;
+  sendVerificationEmail(data: EmailJobData): Promise<void>;
+  sendChangeEmail(data: EmailJobData): Promise<void>;
+  sendResetPassword(data: EmailJobData): Promise<void>;
 }
 
 export interface Config {

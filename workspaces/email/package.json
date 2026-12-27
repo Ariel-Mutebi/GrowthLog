@@ -1,0 +1,22 @@
+{
+  "name": "@growthlog/emails",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "@types/mjml": "^5.4.2",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@faire/mjml-react": "^4.0.1",
+    "mjml": "^5.4.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

@@ -4,7 +4,7 @@ import nodemailer, { type Transporter } from 'nodemailer';
 import type { Logger } from 'pino';
 import type { RedisClientType } from 'redis';
 import type { PrismaClient } from '@growthlog/db';
-import type { SMTPCredentials, VerificationEmailJobData } from '../types.js';
+import type { SMTPCredentials, EmailJobData } from '../types.js';
 
 export class EmailWorker extends GrowthLogWorker {
   private readonly from: string;
@@ -31,7 +31,7 @@ export class EmailWorker extends GrowthLogWorker {
 
     this.registry.set(
       'send-verification-email',
-      (data) => this.sendVerificationEmail(data as VerificationEmailJobData),
+      (data) => this.sendVerificationEmail(data as EmailJobData),
     );
   }
 
@@ -49,7 +49,7 @@ export class EmailWorker extends GrowthLogWorker {
     this.transporter.close();
   }
 
-  private async sendVerificationEmail({ userId, code }: VerificationEmailJobData) {
+  private async sendVerificationEmail({ userId, code }: EmailJobData) {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: {
         id: userId,

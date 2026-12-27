@@ -4,8 +4,14 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
     "@growthlog/env": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
   }
 }
