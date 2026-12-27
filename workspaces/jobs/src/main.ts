@@ -25,17 +25,17 @@ await deletionQueue.upsertJobScheduler(
 );
 
 const deletionWorker = new DeletionWorker(
-  runtime.redis,
   runtime.log,
-  runtime.prisma,
+  runtime.db,
+  runtime.redis,
   runtime.storage,
   runtime.config.PUBLIC_IMAGE_BUCKET,
 );
 
 const emailWorker = new EmailWorker(
-  runtime.redis,
   runtime.log,
-  runtime.prisma,
+  runtime.db,
+  runtime.redis,
   {
     host: runtime.config.SMTP_HOST,
     port: runtime.config.SMTP_PORT,
@@ -44,6 +44,7 @@ const emailWorker = new EmailWorker(
     from: runtime.config.FROM_EMAIL,
     secure: runtime.config.NODE_ENV === 'production',
   },
+  runtime.config.WEB_ENDPOINT,
 );
 
 await emailWorker.check();

@@ -9,7 +9,7 @@ export interface VerifyEmailParams {
 }
 
 /** Gives a new user a code for the onboarding screen, and a link. */
-export function verifyEmail({ name, code, url, expiresIn }: VerifyEmailParams): Promise<Email> {
+export function verifyEmailMessage({ name, code, url, expiresIn }: VerifyEmailParams): Promise<Email> {
   return compileCodeEmail({
     subject: `${code} is your GrowthLog verification code`,
     preview: 'Enter this code to finish setting up your account.',

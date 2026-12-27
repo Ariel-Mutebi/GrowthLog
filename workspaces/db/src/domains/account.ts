@@ -61,6 +61,27 @@ export async function requestEmailVerification(db: PrismaClient, data: EmailVeri
   });
 }
 
+interface EmailVerificationMessage {
+  email: string;
+  forename: string;
+}
+
+/** Get data needed to send the email verification message.  */
+export async function getVerificationEmail(db: PrismaClient, userId: string): Promise<EmailVerificationMessage> {
+  const message = await db.orm.public.EmailVerification
+    .where({ userId })
+    .select('email')
+    .include('user', (user) => user.select('forename'))
+    .first();
+
+  if (!message || !message.user) throw new NotFound();
+
+  return {
+    email: message.email,
+    forename: message.user.forename,
+  };
+}
+
 /**
  * Verify an email and set the account to use the new email, throw if code is invalid
  * or the email is already taken.
@@ -158,7 +179,7 @@ export async function updatePassword(db: PrismaClient, data: UpdatePasswordData)
 type ResetPasswordRequest = Exclude<EmailVerificationRequest, 'email'>;
 
 /** Store a password reset code, replacing any pending one (forgot password workflow). */
-export async function requestPasswordRest(db: PrismaClient, data: ResetPasswordRequest): Promise<void> {
+export async function requestPasswordReset(db: PrismaClient, data: ResetPasswordRequest): Promise<void> {
   const { userId, hash, expiresAt } = data;
 
   await db.orm.public.PasswordReset.upsert({
@@ -206,4 +227,11 @@ export async function softDelete(db: PrismaClient, id: string): Promise<void> {
   await db.orm.public.User
     .where({ id })
     .updateFirst({ deletedAt: new Date() });
+}
+
+/** Permanently delete accounts that were soft-deleted before the cutoff date. */
+export async function purgeAccounts(db: PrismaClient, cutoff: Date): Promise<number> {
+  return await db.orm.public.User
+    .where((user) => user.deletedAt.lte(cutoff))
+    .deleteAndCount();
 }

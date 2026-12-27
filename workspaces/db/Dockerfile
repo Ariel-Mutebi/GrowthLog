@@ -1,4 +1,4 @@
-FROM node:26-alpine
+FROM node:26-slim
 RUN npm install -g pnpm@12.30.1
 WORKDIR /repo
 COPY . .

@@ -1,4 +1,4 @@
-FROM node:26-alpine AS base
+FROM node:26-slim AS base
 RUN npm install -g pnpm@12.30.1
 WORKDIR /repo
 
@@ -8,10 +8,11 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm --filter @growthlog/env build
 RUN DATABASE_URL=postgresql://user:pass@localhost:5432/db pnpm --filter @growthlog/db generate
 RUN pnpm --filter @growthlog/db build
+RUN pnpm --filter @growthlog/email build
 RUN pnpm --filter @growthlog/jobs build
 RUN pnpm deploy --filter @growthlog/jobs --prod /out/jobs
 
-FROM node:26-alpine AS runtime
+FROM node:26-slim AS runtime
 WORKDIR /app
 COPY --from=builder /out/jobs .
 CMD ["node", "dist/main.js"]

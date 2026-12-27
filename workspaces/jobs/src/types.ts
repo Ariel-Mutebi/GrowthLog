@@ -13,6 +13,7 @@ export interface Config {
   NODE_ENV: 'development' | 'test' | 'production';
   REDIS_URL: string;
   DATABASE_URL: string;
+  WEB_ENDPOINT: string;
   SMTP_HOST: string;
   SMTP_PORT: number;
   SMTP_USER: string;
@@ -36,6 +37,7 @@ export interface SMTPCredentials {
 
 export interface PurgeUnusedImagesJobData {
   postId: string;
+  draftId: string;
 }
 
 export interface Cleaner {

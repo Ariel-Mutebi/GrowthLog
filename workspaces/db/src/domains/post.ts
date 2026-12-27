@@ -159,6 +159,18 @@ export async function read(db: PrismaClient, slug: string): Promise<ReadData> {
   return { ...post, author: post.author };
 }
 
+/** Just get a post's html. */
+export async function getHtml(db: PrismaClient, id: string): Promise<string> {
+  const post = await db.orm.public.Post
+    .where({ id })
+    .select('html')
+    .first();
+
+  if (!post?.html) throw new NotFound();
+
+  return post.html;
+}
+
 interface NewChunk {
   position: number;
   text: string;

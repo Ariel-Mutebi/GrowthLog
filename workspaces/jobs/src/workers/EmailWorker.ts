@@ -1,5 +1,7 @@
 import { GrowthLogWorker } from './GrowthLogWorker.js';
 import nodemailer, { type Transporter } from 'nodemailer';
+import { getVerificationEmail } from '@growthlog/db/account';
+import { verifyEmail as verifyEmailMessage } from '@growthlog/email';
 
 import type { Logger } from 'pino';
 import type { RedisClientType } from 'redis';
@@ -9,15 +11,18 @@ import type { SMTPCredentials, EmailJobData } from '../types.js';
 export class EmailWorker extends GrowthLogWorker {
   private readonly from: string;
   private readonly transporter: Transporter;
+  private readonly WEB_ENDPOINT: string;
 
   constructor(
-    redis: RedisClientType,
     log: Logger,
-    prisma: PrismaClient,
+    db: PrismaClient,
+    redis: RedisClientType,
     credentials: SMTPCredentials,
+    WEB_ENDPOINT: string,
   ) {
-    super('email', redis, log, prisma);
+    super('email', log, db, redis);
     this.from = credentials.from;
+    this.WEB_ENDPOINT = WEB_ENDPOINT;
 
     this.transporter = nodemailer.createTransport({
       secure: credentials.secure,
@@ -29,10 +34,7 @@ export class EmailWorker extends GrowthLogWorker {
       },
     });
 
-    this.registry.set(
-      'send-verification-email',
-      (data) => this.sendVerificationEmail(data as EmailJobData),
-    );
+    this.registry.set('send-verification-email', (data) => this.sendVerificationEmail(data as EmailJobData));
   }
 
   public async check() {
@@ -50,21 +52,19 @@ export class EmailWorker extends GrowthLogWorker {
   }
 
   private async sendVerificationEmail({ userId, code }: EmailJobData) {
-    const user = await this.prisma.user.findUniqueOrThrow({
-      where: {
-        id: userId,
-      },
-      select: {
-        forename: true,
-        email: true,
-      },
+    const user = await getVerificationEmail(this.db, userId);
+
+    const message = await verifyEmailMessage({
+      name: user.forename,
+      code,
+      expiresIn: '1 hour',
+      url: `${this.WEB_ENDPOINT}/verify-email?code=${code}`,
     });
 
     await this.transporter.sendMail({
       from: this.from,
       to: user.email,
-      subject: 'Verify your email',
-      text: `Hello, ${user.forename}! Your GrowthLog verification code is ${code}. It expires in ten minutes`,
+      ...message,
     });
   }
 }

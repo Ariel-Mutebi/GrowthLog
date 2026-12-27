@@ -545,6 +545,9 @@ importers:
       '@growthlog/db':
         specifier: workspace:*
         version: link:../db
+      '@growthlog/email':
+        specifier: workspace:*
+        version: link:../email
       '@growthlog/env':
         specifier: workspace:*
         version: link:../env

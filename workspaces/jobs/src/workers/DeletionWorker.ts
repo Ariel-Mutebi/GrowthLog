@@ -6,50 +6,37 @@ import type { RedisClientType } from 'redis';
 import type { PrismaClient } from '@growthlog/db';
 import type { S3Client } from '@aws-sdk/client-s3';
 import type { PurgeUnusedImagesJobData } from '../types.js';
+import { purgeAccounts } from '@growthlog/db/account';
+import { getStaleImages, deleteImage, getDraftImages } from '@growthlog/db/image';
+import { getHtml } from '@growthlog/db/post';
 
-const IMAGE_GRACE_MS = 60 * 60 * 1000; // 1 hour
+const DAYS_ACCOUNT_IS_RECOVERABLE = 7;
+const IMAGE_GRACE_MS = 60 * 60 * 1000;
 
 export class DeletionWorker extends GrowthLogWorker {
   constructor(
-    redis: RedisClientType,
     log: Logger,
-    prisma: PrismaClient,
+    db: PrismaClient,
+    redis: RedisClientType,
     private readonly storage: S3Client,
     private readonly bucket: string,
   ) {
-    super('deletion', redis, log, prisma);
+    super('deletion', log, db, redis);
     this.registry.set('purge-deleted-users', () => this.purgeDeletedUsers());
     this.registry.set('purge-stale-images', () => this.purgeStaleImages());
     this.registry.set('purge-unused-images', (data) => this.purgeUnusedImages(data as PurgeUnusedImagesJobData));
   }
 
   private async purgeDeletedUsers() {
-    const cutoffDate = new Date();
-    cutoffDate.setDate(cutoffDate.getDate() - 7);
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - DAYS_ACCOUNT_IS_RECOVERABLE);
 
-    const purged = await this.prisma.user.deleteMany({
-      where: {
-        deletedAt: {
-          lte: cutoffDate,
-        },
-      },
-    });
-
-    return { purgedUsers: purged.count };
+    return { purgedUsers: await purgeAccounts(this.db, cutoff) };
   }
 
   private async purgeStaleImages() {
     const cutoff = new Date(Date.now() - IMAGE_GRACE_MS);
-
-    const images = await this.prisma.image.findMany({
-      where: {
-        createdAt: { lte: cutoff },
-        OR: [
-          { status: { in: ['PENDING', 'FAILED'] } },
-          { avatar: null, postImage: null },
-        ],
-      },
-    });
+    const images = await getStaleImages(this.db, cutoff);
 
     let purged = 0;
 
@@ -63,9 +50,8 @@ export class DeletionWorker extends GrowthLogWorker {
             Key: image.key,
           }),
         );
-        await this.prisma.image.delete({
-          where: { id: image.id },
-        });
+
+        await deleteImage(this.db, image.id);
 
         purged++;
       } catch (error) {
@@ -80,29 +66,14 @@ export class DeletionWorker extends GrowthLogWorker {
    * When a draft is published, it may no longer have all the images that
    * were uploaded to it (some may have been deleted during editing).
    */
-  private async purgeUnusedImages({ postId }: PurgeUnusedImagesJobData) {
-    const post = await this.prisma.post.findUnique({
-      where: { id: postId },
-      select: { publishedHtml: true },
-    });
-
-    if (!post?.publishedHtml) return;
-
-    const images = await this.prisma.image.findMany({
-      where: {
-        postImage: { postId },
-        status: 'UPLOADED',
-      },
-      select: {
-        id: true,
-        key: true,
-      },
-    });
+  private async purgeUnusedImages({ postId, draftId }: PurgeUnusedImagesJobData) {
+    const html = await getHtml(this.db, postId);
+    const images = await getDraftImages(this.db, draftId);
 
     let purged = 0;
 
     for (const image of images) {
-      if (post.publishedHtml.includes(image.key)) continue;
+      if (html.includes(image.key)) continue;
 
       try {
         await this.storage.send(
@@ -111,9 +82,9 @@ export class DeletionWorker extends GrowthLogWorker {
             Key: image.key,
           }),
         );
-        await this.prisma.image.delete({
-          where: { id: image.id },
-        });
+        
+        await deleteImage(this.db, image.id);
+
         purged++;
       } catch (error) {
         this.log.warn({ imageId: image.id, error }, 'failed to purge unused image');

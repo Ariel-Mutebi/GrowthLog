@@ -4,13 +4,15 @@ import type { RedisClientType } from 'redis';
 import type { PrismaClient } from '@growthlog/db';
 
 export class GrowthLogWorker extends Worker {
-  registry: Map<string, (data?: unknown) => Promise<unknown>>;
+  protected readonly log: Logger;
+  protected readonly db: PrismaClient;
+  protected registry: Map<string, (data?: unknown) => Promise<unknown>>;
 
   constructor (
     name: string,
+    log: Logger,
+    db: PrismaClient,
     redis: RedisClientType,
-    protected readonly log: Logger,
-    protected readonly prisma: PrismaClient,
   ) {
     super(
       name,
@@ -18,6 +20,8 @@ export class GrowthLogWorker extends Worker {
       { connection: createNodeRedisClient(redis) },
     );
 
+    this.log = log;
+    this.db = db;
     this.registry = new Map();
 
     this.on('failed', (job, error) => this.log.error({ job, error }, `${name} failed`));

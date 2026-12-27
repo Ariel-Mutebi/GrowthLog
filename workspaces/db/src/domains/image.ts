@@ -1,6 +1,7 @@
 import type { PrismaClient } from '../types.js';
 import { NotFound } from '../errors.js';
 import { getAccess, atLeast } from './draft.js';
+import { and, or } from '@prisma/orm-postgres/orm-client';
 
 interface AvatarData {
   userId: string;
@@ -172,4 +173,43 @@ export async function markFailed(db: PrismaClient, id: string): Promise<void> {
   await db.orm.public.Image
     .where({ id })
     .updateFirst({ status: 'FAILED' });
+}
+
+// FOR BACKGROUND JOBS ONLY.
+
+/**
+ * Get images which have been orphaned, marked as failed, or
+ * or not yet uploaded, and were created before the cut-off.
+*/
+export async function getStaleImages(db: PrismaClient, cutoff: Date): Promise<BasicImageData[]> {
+  return await db.orm.public.Image
+    .select(...BASIC_SELECT)
+    .where((image) => and(
+      image.createdAt.lte(cutoff),
+      or(
+        image.status.in(['FAILED', 'PENDING']),
+        and(
+          image.avatar.none(),
+          image.draftImage.none(),
+          image.coverImage.none(),
+          image.postImage.none(),
+        ),
+      ),
+    ))
+    .all();
+}
+
+/** Delete an image. */
+export async function deleteImage(db: PrismaClient, id: string): Promise<void> {
+  await db.orm.public.Image.where({ id }).deleteFirst();
+}
+
+/** Get draft images. */
+export async function getDraftImages(db: PrismaClient, draftId: string): Promise<BasicImageData[]> {
+  const draftImages = await db.orm.public.DraftImage
+    .where({ draftId })
+    .include('image', (image) => image.select(...BASIC_SELECT))
+    .all();
+
+  return draftImages.map(draftImage => draftImage.image!);
 }

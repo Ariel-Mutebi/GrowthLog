@@ -1,4 +1,4 @@
-FROM node:26-alpine AS base
+FROM node:26-slim AS base
 RUN npm install -g pnpm@12.30.1
 WORKDIR /repo
 
@@ -28,7 +28,7 @@ RUN pnpm --filter @growthlog/env build
 RUN pnpm --filter @growthlog/web build
 RUN pnpm deploy --filter @growthlog/web --prod /out/web
 
-FROM node:26-alpine AS runtime
+FROM node:26-slim AS runtime
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=5000
 WORKDIR /app
 COPY --from=builder /out/web .

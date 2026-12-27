@@ -12,7 +12,7 @@ import type { PrismaClient } from '@growthlog/db';
 class Runtime {
   log: Logger;
   config: Config;
-  prisma: PrismaClient;
+  db: PrismaClient;
   redis: RedisClientType;
   storage: S3Client;
 
@@ -23,6 +23,7 @@ class Runtime {
       'NODE_ENV',
       'REDIS_URL',
       'DATABASE_URL',
+      'WEB_ENDPOINT',
       'SMTP_HOST',
       'SMTP_PORT',
       'SMTP_USER',
@@ -35,8 +36,8 @@ class Runtime {
       'PUBLIC_IMAGE_BUCKET',
     ]);
 
-    this.prisma = createPrismaClient(this.config.DATABASE_URL);
-    this.prisma.$connect();
+    this.db = createPrismaClient(this.config.DATABASE_URL);
+    this.db.connect();
 
     this.redis = createClient({ url: this.config.REDIS_URL });
 
@@ -52,7 +53,7 @@ class Runtime {
   }
 
   async stop() {
-    await this.prisma.$disconnect();
+    await this.db.close();
     await this.redis.close();
     this.storage.destroy();
   }

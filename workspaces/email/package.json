@@ -1,5 +1,5 @@
 {
-  "name": "@growthlog/emails",
+  "name": "@growthlog/email",
   "private": true,
   "type": "module",
   "main": "dist/index.js",

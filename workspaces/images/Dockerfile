@@ -1,4 +1,4 @@
-FROM node:26-alpine AS base
+FROM node:26-slim AS base
 RUN npm install -g pnpm@12.30.1
 WORKDIR /repo
 
@@ -12,7 +12,7 @@ RUN pnpm --filter @growthlog/jobs build
 RUN pnpm --filter @growthlog/images build
 RUN pnpm deploy --filter @growthlog/images --prod /out/images
 
-FROM node:26-alpine AS runtime
+FROM node:26-slim AS runtime
 WORKDIR /app
 COPY --from=builder /out/images .
 USER node
