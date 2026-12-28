@@ -1,7 +1,8 @@
 import { Type } from '@sinclair/typebox';
 import type { FastifySchema } from 'fastify';
 import { security } from './shared/constants.js';
-import { BioInput, Code, CUID, Email, NameInput, Password, Token, Username } from './shared/inputs.js';
+import { Identifier } from './shared/outputs.js';
+import { BioInput, Code, Email, NameInput, Password, Token, Username } from './shared/inputs.js';
 import { BadRequest, Conflict, RateLimited, InternalServerError, Unauthorised, Forbidden } from './shared/responses.js';
 import { OptionalDate } from './shared/date.js';
 
@@ -20,9 +21,7 @@ export const Register = {
   tags,
   body: SignUpBody,
   response: {
-    201: Type.Object({
-      id: CUID,
-    }),
+    201: Identifier,
     400: BadRequest,
     409: Conflict,
     429: RateLimited,
@@ -53,6 +52,20 @@ export const VerifyEmail = {
   response: {
     204: Type.Null(),
     400: BadRequest,
+    429: RateLimited,
+    500: InternalServerError,
+  },
+} satisfies FastifySchema;
+
+export const GetAvatar = {
+  summary: 'Get avatar',
+  description: 'Get your account\'s profile picture',
+  tags,
+  security,
+  response: {
+    200: Type.Object({
+      key: Type.String(),
+    }),
     429: RateLimited,
     500: InternalServerError,
   },
@@ -92,6 +105,7 @@ export const UpdateProfile = {
   security,
   response: {
     204: Type.Null(),
+    400: BadRequest,
     401: Unauthorised,
     429: RateLimited,
     500: InternalServerError,
@@ -109,6 +123,7 @@ export const RequestEmailChange = {
   }),
   response: {
     204: Type.Null(),
+    400: BadRequest,
     401: Unauthorised,
     403: Forbidden,
     429: RateLimited,
@@ -127,6 +142,7 @@ export const ChangePassword = {
   }),
   response: {
     204: Type.Null(),
+    400: BadRequest,
     401: Unauthorised,
     403: Forbidden,
     429: RateLimited,
@@ -175,6 +191,7 @@ export const DeleteAccount = {
   }),
   response: {
     204: Type.Null(),
+    400: BadRequest,
     401: Unauthorised,
     403: Forbidden,
     429: RateLimited,

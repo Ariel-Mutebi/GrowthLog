@@ -5,7 +5,6 @@ import * as account from '@growthlog/db/account';
 import { getAvatar } from '@growthlog/db/image';
 import { CODE_WINDOW_MS, HASHING_ROUNDS } from './shared/constants.js';
 import { assertStrongPassword, createCode, sha256 } from './shared/helpers.js';
-import { EmailConflictError } from './shared/errors.js';
 import { PasswordService } from './PasswordService.js';
 
 import type { RedisClientType } from 'redis';
@@ -18,11 +17,6 @@ interface SignUpData {
   surname: string;
   email: string;
   password: string;
-}
-
-interface EmailVerificationRequest {
-  userId: string;
-  email: string;
 }
 
 interface EmailChangeRequest {
@@ -82,12 +76,8 @@ export class AccountService {
           password: hashedPassword,
         });
       } catch (error) {
-        if (error instanceof UniqueConflictError) {
-          if (error.field === 'username') {
-            return createWithUsernameSuffix();
-          }
-
-          throw new EmailConflictError();
+        if (error instanceof UniqueConflictError && error.field === 'username') {
+          return createWithUsernameSuffix();
         }
 
         throw error;
@@ -97,8 +87,8 @@ export class AccountService {
     return createWithUsernameSuffix();    
   }
 
-  public async requestEmailVerification(data: EmailVerificationRequest): Promise<void> {
-    const { userId, email } = data;
+  public async requestEmailVerification(userId: string): Promise<void> {
+    const { email } = await account.getEmail(this.db, userId);
     const code = createCode(6);
 
     await account.requestEmailVerification(this.db, {
@@ -115,7 +105,7 @@ export class AccountService {
     await account.verifyEmail(this.db, sha256(code));
   }
 
-  public async getAvatarKey(userId: string): Promise<{ key: string }> {
+  public async getAvatar(userId: string): Promise<{ key: string }> {
     const { key } = await getAvatar(this.db, { userId });
     return { key };
   }
@@ -137,7 +127,7 @@ export class AccountService {
 
     await account.requestEmailVerification(this.db, {
       userId,
-      email: newEmail,
+      email: newEmail.toLocaleLowerCase(),
       hash: sha256(code),
       expiresAt: new Date(Date.now() + CODE_WINDOW_MS),
     });

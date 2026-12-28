@@ -7,10 +7,10 @@ export const prismaPlugin = fp(async (app) => {
   app.decorate('prisma', prisma);
 
   app.addHook('onReady', async () => {
-    await prisma.$connect();
+    await prisma.connect();
   });
 
   app.addHook('onClose', async () => {
-    await prisma.$disconnect();
+    await prisma.close();
   });
 });

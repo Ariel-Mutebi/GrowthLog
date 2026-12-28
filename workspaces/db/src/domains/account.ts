@@ -39,6 +39,14 @@ export async function restore(db: PrismaClient, id: string): Promise<void> {
     .updateFirst({ deletedAt: null });
 }
 
+/** Get a user's email. */
+export async function getEmail(db: PrismaClient, id: string): Promise<{ email: string }> {
+  return db.orm.public.User
+    .where({ id })
+    .select('email')
+    .firstOrThrow();
+}
+
 interface EmailVerificationRequest {
   userId: string;
   hash: string;

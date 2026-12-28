@@ -48,6 +48,11 @@ export const Forbidden = Type.Object({
   message: Type.String(),
 });
 
+export const Gone = Type.Object({
+  error: Type.Literal('Gone'),
+  message: Type.String(),
+});
+
 export const generalErrorResponses = {
   429: RateLimited,
   500: InternalServerError,

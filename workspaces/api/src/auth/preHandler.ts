@@ -1,12 +1,14 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest, PassportUser, preHandlerHookHandler } from 'fastify';
 import type { Static } from '@sinclair/typebox';
 import type { LoginFailure } from '../services/users/AuthService.js';
-import type { Personal } from '../services/users/shared/interfaces.js';
-import type { Locked, Unauthorised } from '../schema/shared/responses.js';
+import type { Locked, Unauthorised, Gone } from '../schema/shared/responses.js';
 
 export const isLoggedIn: preHandlerHookHandler = async (req, reply) => {
   if (!req.user) {
-    return reply.code(401).send({ error: 'Unauthorized', message: 'Authentication required' });
+    return reply.code(401).send({
+      error: 'Unauthorized',
+      message: 'Authentication required',
+    } satisfies Static<typeof Unauthorised>);
   }
 };
 
@@ -22,7 +24,7 @@ export const localStrategy = (app: FastifyInstance): preHandlerHookHandler =>
     req: FastifyRequest,
     res: FastifyReply,
     err: unknown,
-    user: Personal,
+    user: { id: string },
     info: object,
   ) => {
     if (err) throw err;
@@ -36,10 +38,10 @@ export const localStrategy = (app: FastifyInstance): preHandlerHookHandler =>
             message: 'Account temporarily locked',
           } satisfies Static<typeof Locked>);
         case 'expired':
-          return res.code(401).send({
-            error: 'Unauthorized',
+          return res.code(410).send({
+            error: 'Gone',
             message: 'Account permanently deleted',
-          } satisfies Static<typeof Unauthorised>);
+          } satisfies Static<typeof Gone>);
         case 'invalid':
           return res.code(401).send({
             error: 'Unauthorized',

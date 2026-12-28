@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { isLoggedIn, localStrategy } from '@/auth/preHandler.js';
-import { CreateSessionSchema, DeleteSessionSchema } from './schema.js';
+import { Login, Logout } from '@/schema/session.js';
 
 /*
   * Stricter rate limiting on POST session/ to prevent single machine targeting multiple accounts,
@@ -8,7 +8,7 @@ import { CreateSessionSchema, DeleteSessionSchema } from './schema.js';
 */
 const router: FastifyPluginAsync = async (app) => {
   app.post('/', {
-    schema: CreateSessionSchema,
+    schema: Login,
     preHandler: localStrategy(app),
     config: {
       rateLimit: {
@@ -21,7 +21,7 @@ const router: FastifyPluginAsync = async (app) => {
 
   app.delete('/', {
     preHandler: isLoggedIn,
-    schema: DeleteSessionSchema,
+    schema: Logout,
   }, async (req, res) => {
     await req.session.destroy();
     res.clearCookie('sessionId');

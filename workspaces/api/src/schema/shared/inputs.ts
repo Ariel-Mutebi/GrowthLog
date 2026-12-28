@@ -1,10 +1,5 @@
 import { Type } from '@sinclair/typebox';
 
-// Prisma CUID V2
-export const CUID = Type.String({
-  pattern: '^[a-z][a-z0-9]{23}$',
-});
-
 export const Slug = Type.String({
   minLength: 1,
   maxLength: 30,

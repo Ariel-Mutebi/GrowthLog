@@ -1,20 +1,16 @@
-import { compare, hashSync } from 'bcrypt';
+import { compare } from 'bcrypt';
 import type { RedisClientType } from 'redis';
 import type { PrismaClient } from '@growthlog/db';
-import type { Personal } from './shared/interfaces.js';
-import { personalSelect } from './shared/selectors.js';
-import { flattenAvatarKey } from './shared/helpers.js';
-import { HASHING_ROUNDS, LOCK_WINDOW_SECONDS, MAX_ATTEMPTS } from './shared/constants.js';
-
-/**
- * Timing attack hardening: always run compare, even when no user is found, so
- * response time is consistent regardless of whether the email is registered.
- */
-const DUMMY_HASH = hashSync('invalid', HASHING_ROUNDS);
-const RESTORE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+import {
+  DUMMY_HASH,
+  RESTORE_WINDOW_MS,
+  LOCK_WINDOW_SECONDS,
+  MAX_ATTEMPTS,
+} from './shared/constants.js';
+import { getLogin, restore } from '@growthlog/db/account';
 
 export type LoginResult =
-  | { status: 'ok'; user: Personal }
+  | { status: 'ok'; user: { id: string } }
   | { status: 'invalid' }
   | { status: 'locked' }
   | { status: 'expired' };
@@ -23,7 +19,7 @@ export type LoginFailure = Exclude<LoginResult, { status: 'ok' }>['status'];
 
 export class AuthService {
   constructor(
-    private readonly prisma: PrismaClient,
+    private readonly db: PrismaClient,
     private readonly redis: RedisClientType,
     private readonly prefix = '',
   ) { }
@@ -36,11 +32,7 @@ export class AuthService {
     email = email.toLocaleLowerCase();
     const key = this.attemptsKey(email);
 
-    /*
-     * Reserve the attempt BEFORE the slow bcrypt compare. Incrementing atomically means
-     * N parallel requests get N distinct numbers, so only the first 5 get to guess.
-     * EXPIRE NX in the same MULTI means the counter can never exist without a TTL.
-     */
+    // Reserve the attempt before the slow compare, so parallel requests can't exceed the limit.
     const [attempts] = await this.redis
       .multi()
       .incr(key)
@@ -51,15 +43,10 @@ export class AuthService {
       return { status: 'locked' };
     }
 
-    const user = await this.prisma.user.findUnique({
-      where: { email },
-      select: {
-        ...personalSelect,
-        password: true,
-        deletedAt: true,
-      },
-    });
+    const user = await getLogin(this.db, email);
 
+    // Timing attack hardening: always run compare, so response time is
+    // consistent regardless of whether the email is registered.
     const match = await compare(password, user?.password ?? DUMMY_HASH);
 
     if (!user || !match) {
@@ -74,24 +61,12 @@ export class AuthService {
         return { status: 'expired' };
       }
 
-      await this.prisma.user.update({
-        where: { id: user.id },
-        data: { deletedAt: null },
-      });
+      await restore(this.db, user.id);
     }
 
     return {
       status: 'ok',
-      user: flattenAvatarKey({
-        id: user.id,
-        forename: user.forename,
-        surname: user.surname,
-        username: user.username,
-        bio: user.bio,
-        email: user.email,
-        createdAt: user.createdAt,
-        avatar: user.avatar,
-      }),
+      user: { id: user.id },
     };
   }
 }

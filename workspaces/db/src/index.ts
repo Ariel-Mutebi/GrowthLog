@@ -1,8 +1,9 @@
 export { createPrismaClient } from './client.js';
 
 export {
-  UniqueConflictError,
+  InvalidCode,
   NotFound,
+  UniqueConflictError,
   Unauthorised,
 } from './errors.js';
 
