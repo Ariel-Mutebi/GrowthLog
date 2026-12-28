@@ -7,7 +7,7 @@ import {
   ForbiddenError,
   UserConflictError,
   WeakPasswordError,
-} from '@/services/users/shared/errors.js';
+} from '@/services/errors.js';
 
 const router: FastifyPluginAsyncTypebox = async (app) => {
   const service = new PersonalService(

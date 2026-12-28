@@ -1,6 +1,6 @@
 import { zxcvbn } from 'zxcvbn-ts';
 import { randomInt, createHash } from 'node:crypto';
-import { WeakPasswordError } from './errors.js';
+import { WeakPasswordError } from '../../errors.js';
 
 /** Asserts that a password is at least a zxcvbn level 2 password. */
 export function assertStrongPassword(password: string): void {

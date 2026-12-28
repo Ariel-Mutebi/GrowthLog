@@ -1,7 +1,7 @@
 import { compare } from 'bcrypt';
 import { getPassword } from '@growthlog/db/account';
 import { MAX_ATTEMPTS, LOCK_WINDOW_SECONDS } from './shared/constants.js';
-import { ForbiddenError, AccountLockedError } from './shared/errors.js';
+import { ForbiddenError, AccountLockedError } from '../errors.js';
 
 import type { PrismaClient } from '@growthlog/db';
 import type { RedisClientType } from 'redis';

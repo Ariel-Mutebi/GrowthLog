@@ -138,6 +138,7 @@ export class AccountService {
   public async changePassword(data: ChangePasswordData): Promise<void> {
     const { userId, currentPassword, newPassword } = data;
 
+    assertStrongPassword(newPassword);
     await this.password.verify(userId, currentPassword);
 
     await account.updatePassword(this.db, {
@@ -165,6 +166,8 @@ export class AccountService {
   public async resetPassword(data: PasswordResetData): Promise<void> {
     const { code, newPassword } = data;
     const hash = sha256(code);
+
+    assertStrongPassword(newPassword);
 
     await account.resetPassword(this.db, {
       hash,

@@ -2,7 +2,7 @@ import { Type } from '@sinclair/typebox';
 import type { FastifySchema } from 'fastify';
 import { security } from './shared/constants.js';
 import { Identifier } from './shared/outputs.js';
-import { BioInput, Code, Email, NameInput, Password, Token, Username } from './shared/inputs.js';
+import { BioInput, Code, Email, NameInput, Password, Username } from './shared/inputs.js';
 import { BadRequest, Conflict, RateLimited, InternalServerError, Unauthorised, Forbidden } from './shared/responses.js';
 import { OptionalDate } from './shared/date.js';
 
@@ -78,7 +78,7 @@ const Profile = Type.Object({
   bio: BioInput,
 });
 
-export const GetProfile = {
+export const GetSettings = {
   summary: 'Get settings',
   description: 'Get your account\'s settings',
   tags,
@@ -153,10 +153,14 @@ export const ChangePassword = {
 export const RequestPasswordReset = {
   summary: 'Request password reset',
   description: 'Send a password reset link to your email.',
+  body: Type.Object({
+    currentPassword: Password,
+  }),
   tags,
   security,
   response: {
     204: Type.Null(),
+    400: BadRequest,
     401: Unauthorised,
     429: RateLimited,
     500: InternalServerError,
@@ -169,7 +173,7 @@ export const ResetPassword = {
   tags,
   security,
   body: Type.Object({
-    token: Token,
+    code: Code,
     newPassword: Password,
   }),
   // No Unauthorised, same reason as in VerifyEmail.

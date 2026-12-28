@@ -7,7 +7,7 @@ import {
   UsernameConflictError,
   EmailConflictError,
   UserNotFoundError,
-} from '@/services/users/shared/errors.js';
+} from '@/services/errors.js';
 
 const REGISTRATION_WINDOW_SECONDS = 24 * 3600;
 
