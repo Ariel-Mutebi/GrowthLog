@@ -35,7 +35,7 @@ export async function publishDraft(db: PrismaClient, data: PublishData): Promise
         publishedAt: new Date(),
       },
       update: other,
-      conflictOn: { draftId },
+      conflictOn: ['draftId'],
     });
 
   // Copy draft images to post, so that if they're later removed from the draft
@@ -206,7 +206,7 @@ export async function saveEmbedding(db: PrismaClient, data: EmbeddingData): Prom
           modelVersion,
           indexedAt: new Date(),
         },
-        conflictOn: { postId },
+        conflictOn: ['postId'],
       });
 
     await tx.orm.public.PostChunk

@@ -59,13 +59,18 @@ export async function requestEmailVerification(db: PrismaClient, data: EmailVeri
   const { userId, hash, email, expiresAt } = data;
 
   await db.orm.public.EmailVerification.upsert({
-    create: data,
+    create: {
+      userId,
+      hash,
+      email,
+      expiresAt,
+    },
     update: {
       hash,
       email,
       expiresAt,
     },
-    conflictOn: { userId },
+    conflictOn: ['userId'],
   });
 }
 
@@ -216,12 +221,16 @@ export async function requestPasswordReset(db: PrismaClient, data: ResetPassword
   const { userId, hash, expiresAt } = data;
 
   await db.orm.public.PasswordReset.upsert({
-    create: data,
+    create: {
+      userId,
+      hash,
+      expiresAt,
+    },
     update: {
       hash,
       expiresAt,
     },
-    conflictOn: { userId },
+    conflictOn: ['userId'],
   });
 }
 

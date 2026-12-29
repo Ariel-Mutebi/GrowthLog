@@ -12,12 +12,12 @@
   },
   "devDependencies": {
     "@growthlog/env": "workspace:*",
-    "prisma": "8.0.0-rc.45",
+    "prisma": "^8.0.1",
     "typescript": "^7.1.2"
   },
   "dependencies": {
-    "@prisma/orm-extension-pgvector": "8.0.0-rc.29",
-    "@prisma/orm-postgres": "8.0.0-rc.29",
+    "@prisma/orm-extension-pgvector": "^8.0.1",
+    "@prisma/orm-postgres": "^8.0.1",
     "@prisma/orm-postgres-contrib": "^8.0.1"
   },
   "exports": {

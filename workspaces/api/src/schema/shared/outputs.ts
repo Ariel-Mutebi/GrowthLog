@@ -5,6 +5,11 @@ export const CUID = Type.String({
   pattern: '^[a-z][a-z0-9]{23}$',
 });
 
-export const Identifier = Type.Object({
+export const Identity = Type.Object({
   id: CUID,
 });
+
+export const NullableString = Type.Union([
+  Type.String(),
+  Type.Null(),
+]);

@@ -28,7 +28,6 @@
     "@growthlog/env": "workspace:*",
     "@growthlog/jobs": "workspace:*",
     "@hocuspocus/transformer": "^4.11.0",
-    "@paralleldrive/cuid2": "^3.3.0",
     "@sinclair/typebox": "^0.34.52",
     "@tiptap/core": "^3.35.3",
     "@tiptap/extension-image": "^3.35.3",

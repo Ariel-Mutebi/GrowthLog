@@ -1,28 +1,30 @@
 import type { PrismaClient } from '../types.js';
 import { NotFound, Unauthorised } from '../errors.js';
 
-interface Metadata {
+interface Identifier {
   id: string;
   title: string | null;
 }
 
-const getMetadata = (db: PrismaClient) =>
+const getIdentity = (db: PrismaClient) =>
   db.orm.public.Draft.fragment((drafts) => drafts.select('id', 'title'));
 
 /** Create a draft, returning its id and title. */
-export async function create(db: PrismaClient, authorId: string): Promise<Metadata> {
+export async function createDraft(db: PrismaClient, authorId: string): Promise<Identifier> {
   return await db.orm.public.Draft
-    .with(getMetadata(db))
+    .with(getIdentity(db))
     .create({ authorId });
 }
 
-interface ListMetadata extends Metadata {
+export type DraftState = 'private' | 'shared' | 'posted';
+
+interface Listing extends Identifier {
   updatedAt: Date;
-  state: 'private' | 'shared' | 'posted';
+  state: DraftState;
 }
 
 /** List non-deleted drafts. */
-export async function list(db: PrismaClient, authorId: string): Promise<ListMetadata[]> {
+export async function list(db: PrismaClient, authorId: string): Promise<Listing[]> {
   const drafts = await db.orm.public.Draft
     .select('id', 'title', 'updatedAt')
     .include('post', (post) => post.select('id'))
@@ -36,7 +38,7 @@ export async function list(db: PrismaClient, authorId: string): Promise<ListMeta
   }));
 }
 
-interface DeletedMetadata extends Metadata {
+interface DeletedMetadata extends Identifier {
   deletedAt: Date;
 }
 
@@ -91,19 +93,37 @@ const RANK = {
 /** Enforce minimum access level. */
 export const atLeast = (level: AccessLevel, minimum: AccessLevel) => RANK[level] >= RANK[minimum];
 
-interface RenameData extends AccessCheckData {
+/** Get a draft's title and id */
+export async function getDraft(db: PrismaClient, data: AccessCheckData): Promise<Identifier> {
+  const { userId, draftId } = data;
+
+  const access = await getAccess(db, { userId, draftId });
+  if (!atLeast(access, 'READER')) throw new NotFound();
+
+  const draft = await db.orm.public.Draft
+    .where({ id: draftId, deletedAt: null })
+    .with(getIdentity(db))
+    .first();
+
+  if (!draft) throw new NotFound();
+
+  return draft;
+}
+
+export interface RenameData extends AccessCheckData {
   title: string;
 }
 
 /** Let the author or an editor change a draft's title */
-export async function rename(db: PrismaClient, data: RenameData): Promise<Metadata> {
+export async function rename(db: PrismaClient, data: RenameData): Promise<Identifier> {
   const { title, userId, draftId } = data;
 
   const access = await getAccess(db, { userId, draftId });
+  if (!atLeast(access, 'READER')) throw new NotFound();
   if (!atLeast(access, 'EDITOR')) throw new Unauthorised();
 
   const draft = await db.orm.public.Draft
-    .with(getMetadata(db))
+    .with(getIdentity(db))
     .where({ id: draftId, deletedAt: null })
     .updateFirst({ title });
 
@@ -146,9 +166,8 @@ export async function storeContent(db: PrismaClient, data: StoreContentData): Pr
 export async function softDelete(db: PrismaClient, data: AccessCheckData): Promise<void> {
   const access = await getAccess(db, data);
 
-  if (!atLeast(access, 'AUTHOR')) {
-    throw new Unauthorised();
-  }
+  if (!atLeast(access, 'READER')) throw new NotFound();
+  if (!atLeast(access, 'AUTHOR')) throw new Unauthorised();
 
   await db.orm.public.Draft
     .where({
@@ -162,9 +181,8 @@ export async function softDelete(db: PrismaClient, data: AccessCheckData): Promi
 export async function restore(db: PrismaClient, data: AccessCheckData): Promise<void> {
   const access = await getAccess(db, data, false);
 
-  if (!atLeast(access, 'AUTHOR')) {
-    throw new Unauthorised();
-  }
+  if (!atLeast(access, 'READER')) throw new NotFound();
+  if (!atLeast(access, 'AUTHOR')) throw new Unauthorised();
 
   const draft = await db.orm.public.Draft
     .where({ id: data.draftId })

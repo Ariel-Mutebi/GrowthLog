@@ -1,7 +1,7 @@
 import type { FastifySchema } from 'fastify';
 import { Type } from '@sinclair/typebox';
 import { Email, Password } from './shared/inputs.js';
-import { Identifier } from './shared/outputs.js';
+import { Identity } from './shared/outputs.js';
 import { BadRequest, InternalServerError, RateLimited, Unauthorised, Gone, Locked } from './shared/responses.js';
 
 export const Login = {
@@ -13,7 +13,7 @@ export const Login = {
     password: Password,
   }),
   response: {
-    200: Identifier,
+    200: Identity,
     400: BadRequest,
     401: Unauthorised,
     410: Gone,

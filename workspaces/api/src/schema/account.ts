@@ -1,7 +1,7 @@
 import { Type } from '@sinclair/typebox';
 import type { FastifySchema } from 'fastify';
 import { security } from './shared/constants.js';
-import { Identifier } from './shared/outputs.js';
+import { Identity } from './shared/outputs.js';
 import { BioInput, Code, Email, NameInput, Password, Username } from './shared/inputs.js';
 import { BadRequest, Conflict, RateLimited, InternalServerError, Unauthorised, Forbidden } from './shared/responses.js';
 import { OptionalDate } from './shared/date.js';
@@ -21,7 +21,7 @@ export const Register = {
   tags,
   body: SignUpBody,
   response: {
-    201: Identifier,
+    201: Identity,
     400: BadRequest,
     409: Conflict,
     429: RateLimited,

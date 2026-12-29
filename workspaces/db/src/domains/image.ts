@@ -19,13 +19,13 @@ export async function setAvatar(db: PrismaClient, data: AvatarData): Promise<{ i
     .upsert({
       create: { key, mimeType, sizeBytes },
       update: { mimeType, sizeBytes },
-      conflictOn: { key },
+      conflictOn: ['key'],
     });
 
   await db.orm.public.Avatar.upsert({
     create: { userId, imageId: image.id },
     update: { imageId: image.id },
-    conflictOn: { userId },
+    conflictOn: ['userId'],
   });
 
   return image;
