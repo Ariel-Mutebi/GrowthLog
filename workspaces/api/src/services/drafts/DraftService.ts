@@ -13,7 +13,7 @@ import {
 } from '@growthlog/db/draft';
 
 interface GetDraftData {
-  authorId: string;
+  userId: string;
   state?: DraftState;
 }
 
@@ -26,8 +26,8 @@ export class DraftService {
     return await createDraft(this.db, authorId);
   }
 
-  public async getDrafts({ authorId, state }: GetDraftData) {
-    const drafts = await list(this.db, authorId);
+  public async getDrafts({ userId, state }: GetDraftData) {
+    const drafts = await list(this.db, userId);
 
     if (state) {
       return drafts.filter((draft) => draft.state === state);
@@ -49,7 +49,7 @@ export class DraftService {
   }
 
   public async getDeleted(authorId: string) {
-    await listDeleted(this.db, authorId);
+    return await listDeleted(this.db, authorId);
   }
 
   public async restore(data: AccessCheckData) {
