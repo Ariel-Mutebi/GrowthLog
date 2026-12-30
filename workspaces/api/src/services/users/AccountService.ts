@@ -1,10 +1,9 @@
 import { hash } from 'bcrypt';
-import slugify from 'slugify';
 import { UniqueConflictError } from '@growthlog/db';
 import * as account from '@growthlog/db/account';
 import { getAvatar } from '@growthlog/db/image';
 import { CODE_WINDOW_MS, HASHING_ROUNDS } from './shared/constants.js';
-import { assertStrongPassword, createCode, sha256 } from './shared/helpers.js';
+import { assertStrongPassword, slugify, createCode, sha256 } from './shared/helpers.js';
 import { PasswordService } from './PasswordService.js';
 
 import type { RedisClientType } from 'redis';
@@ -62,7 +61,7 @@ export class AccountService {
 
     assertStrongPassword(password);
 
-    const usernameBase = slugify(`${forename} ${surname}`, { lower: true, strict: true });
+    const usernameBase = slugify(`${forename} ${surname}`);
     const normalisedEmail = email.toLocaleLowerCase();
     const hashedPassword = await hash(password, HASHING_ROUNDS);
 

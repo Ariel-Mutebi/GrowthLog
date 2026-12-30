@@ -4,7 +4,7 @@ import {
   type AccessCheckData,
 } from './draft.js';
 import type { PrismaClient } from '../types.js';
-import { NotFound, Unauthorised } from '../errors.js';
+import { Unauthorised } from '../errors.js';
 
 type Role = 'EDITOR' | 'COMMENTER' | 'READER';
 
@@ -18,7 +18,6 @@ export async function addCollaborator(db: PrismaClient, data: CollaboratorData):
   const { userId, draftId, collaboratorId, role } = data;
 
   const access = await getAccess(db, { userId, draftId });
-  if (!atLeast(access, 'READER')) throw new NotFound();
   if (!atLeast(access, 'AUTHOR')) throw new Unauthorised();
 
   await db.orm.public.Collaborator.create({
@@ -33,7 +32,6 @@ export async function changeRole(db: PrismaClient, data: CollaboratorData): Prom
   const { userId, draftId, collaboratorId, role } = data;
 
   const access = await getAccess(db, { userId, draftId });
-  if (!atLeast(access, 'READER')) throw new NotFound();
   if (!atLeast(access, 'AUTHOR')) throw new Unauthorised();
 
   await db.orm.public.Collaborator
@@ -46,7 +44,6 @@ export async function removeCollaborator(db: PrismaClient, data: Omit<Collaborat
   const { userId, draftId, collaboratorId } = data;
 
   const access = await getAccess(db, { userId, draftId });
-  if (!atLeast(access, 'READER')) throw new NotFound();
   if (!atLeast(access, 'AUTHOR')) throw new Unauthorised();
 
   await db.orm.public.Collaborator

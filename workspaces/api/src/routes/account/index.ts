@@ -160,7 +160,6 @@ const router: FastifyPluginAsyncTypebox = async (app) => {
       return res.code(400).send({
         error: 'BadRequest',
         message: 'This password is too weak',
-        suggestions: error.suggestions as string[],
       });
     }
 

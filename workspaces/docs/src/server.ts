@@ -41,6 +41,8 @@ const server = new Server({
       draftId: documentName,
     });
 
+    if (!atLeast(access, 'READER')) throw new Error('Forbidden');
+
     // Readers and commenters receive updates but can't write
     connectionConfig.readOnly = !atLeast(access, 'EDITOR');
 

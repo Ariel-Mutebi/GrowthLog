@@ -119,7 +119,6 @@ export async function rename(db: PrismaClient, data: RenameData): Promise<Identi
   const { title, userId, draftId } = data;
 
   const access = await getAccess(db, { userId, draftId });
-  if (!atLeast(access, 'READER')) throw new NotFound();
   if (!atLeast(access, 'EDITOR')) throw new Unauthorised();
 
   const draft = await db.orm.public.Draft
@@ -132,7 +131,7 @@ export async function rename(db: PrismaClient, data: RenameData): Promise<Identi
   return draft;
 }
 
-type Bytes =  Uint8Array<ArrayBufferLike>;
+export type Bytes =  Uint8Array<ArrayBufferLike>;
 
 /** Load byte content. Callers must have checked access. */
 export async function loadContent(db: PrismaClient, id: string): Promise<Bytes | null> {
@@ -165,8 +164,6 @@ export async function storeContent(db: PrismaClient, data: StoreContentData): Pr
 /** Soft-delete a draft */
 export async function softDelete(db: PrismaClient, data: AccessCheckData): Promise<void> {
   const access = await getAccess(db, data);
-
-  if (!atLeast(access, 'READER')) throw new NotFound();
   if (!atLeast(access, 'AUTHOR')) throw new Unauthorised();
 
   await db.orm.public.Draft
@@ -180,8 +177,6 @@ export async function softDelete(db: PrismaClient, data: AccessCheckData): Promi
 /** Restore a soft-deleted draft */
 export async function restore(db: PrismaClient, data: AccessCheckData): Promise<void> {
   const access = await getAccess(db, data, false);
-
-  if (!atLeast(access, 'READER')) throw new NotFound();
   if (!atLeast(access, 'AUTHOR')) throw new Unauthorised();
 
   const draft = await db.orm.public.Draft

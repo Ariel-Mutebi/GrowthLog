@@ -1,14 +1,19 @@
 import { zxcvbn } from 'zxcvbn-ts';
+import slugifyLib from 'slugify';
 import { randomInt, createHash } from 'node:crypto';
 import { WeakPasswordError } from '../../errors.js';
 
 /** Asserts that a password is at least a zxcvbn level 2 password. */
 export function assertStrongPassword(password: string): void {
-  const { score, feedback } = zxcvbn(password);
+  const { score } = zxcvbn(password);
 
   if (score < 2) {
-    throw new WeakPasswordError(feedback.suggestions);
+    throw new WeakPasswordError();
   }
+}
+
+export function slugify(text: string): string {
+  return slugifyLib(text, { lower: true, strict: true });
 }
 
 /** Random numeric code with exactly `digits` digits (may start with 0) */
