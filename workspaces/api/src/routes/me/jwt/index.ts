@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import { Handoff } from './schema.js';
+import { Handoff } from '@/schema/handoff.js';
 import { assertIsLoggedIn } from '@/auth/preHandler.js';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 
@@ -10,12 +10,13 @@ const router: FastifyPluginAsyncTypebox = async (app) => {
     assertIsLoggedIn(req);
 
     const token = jwt.sign(
-      {
-        sub: req.user.id,
-        name: req.user.username,
-      },
+      {},
       app.config.JWT_SECRET,
-      { expiresIn: '1min' },
+      {
+        algorithm: 'HS256',
+        subject: req.user.id,
+        expiresIn: '60s',
+      },
     );
 
     return res.send({ token });
