@@ -106,7 +106,6 @@ interface NewChunk {
   text: string;
   startOffset: number;
   endOffset: number;
-  contentHash: string;
   embedding: number[];
   modelVersion: string;
 };

@@ -24,7 +24,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'e1f9ba020813116e49fa782fb0066e0fc9cf8ca7e03aed7ea0da8cbf11a2d2a2'>;
+  StorageHashBase<'bf532a8d4e49f017604927c7f44a0a7d6ee40c9ebf6cfaeea68bcf7badaa502e'>;
 export type ExecutionHash =
   ExecutionHashBase<'6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9'>;
 export type ProfileHash =
@@ -536,7 +536,6 @@ export namespace Models {
       'author' | 'chunks' | 'comments' | 'cover' | 'draft' | 'embedding' | 'images' | 'likes';
   };
   export type public_PostChunk = {
-    contentHash: FieldOutputTypes['public']['PostChunk']['contentHash'];
     embedding: FieldOutputTypes['public']['PostChunk']['embedding'];
     endOffset: FieldOutputTypes['public']['PostChunk']['endOffset'];
     id: FieldOutputTypes['public']['PostChunk']['id'];
@@ -1761,12 +1760,6 @@ type ContractBase = Omit<
             };
             readonly PostChunk: {
               columns: {
-                readonly contentHash: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
                 readonly embedding: {
                   readonly dataType: 'pgvector/vector';
                   readonly codecId: 'pg/vector@1';
@@ -3232,10 +3225,6 @@ type ContractBase = Omit<
           };
           readonly PostChunk: {
             readonly fields: {
-              readonly contentHash: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly embedding: {
                 readonly nullable: false;
                 readonly type: {
@@ -3288,7 +3277,6 @@ type ContractBase = Omit<
               readonly table: 'PostChunk';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly contentHash: { readonly column: 'contentHash' };
                 readonly embedding: { readonly column: 'embedding' };
                 readonly endOffset: { readonly column: 'endOffset' };
                 readonly id: { readonly column: 'id' };

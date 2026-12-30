@@ -1839,13 +1839,6 @@
           },
           "PostChunk": {
             "fields": {
-              "contentHash": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "embedding": {
                 "nullable": false,
                 "type": {
@@ -1926,9 +1919,6 @@
             },
             "storage": {
               "fields": {
-                "contentHash": {
-                  "column": "contentHash"
-                },
                 "embedding": {
                   "column": "embedding"
                 },
@@ -3953,11 +3943,6 @@
             },
             "PostChunk": {
               "columns": {
-                "contentHash": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
                 "embedding": {
                   "codecId": "pg/vector@1",
                   "dataType": "pgvector/vector",
@@ -4326,7 +4311,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e1f9ba020813116e49fa782fb0066e0fc9cf8ca7e03aed7ea0da8cbf11a2d2a2"
+    "storageHash": "bf532a8d4e49f017604927c7f44a0a7d6ee40c9ebf6cfaeea68bcf7badaa502e"
   },
   "execution": {
     "executionHash": "6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9",

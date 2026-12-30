@@ -284,7 +284,6 @@ model PostChunk {
   text         String
   startOffset  Int
   endOffset    Int
-  contentHash  String
   embedding    Embedding384
   modelVersion String
 
