@@ -8,6 +8,7 @@ interface PublishData {
   title: string;
   hook: string;
   html: string;
+  text: string;
   readingTime: number;
 }
 
@@ -21,18 +22,18 @@ interface PostIdentifier {
  * Access control is the caller's responsibility.
 */
 export async function publish(db: PrismaClient, data: PublishData): Promise<PostIdentifier> {
-  const { draftId, userId, ...other } = data;
+  const { draftId, userId, ...rest } = data;
 
   const post = await db.orm.public.Post
     .select('id', 'slug')
     .upsert({
       create: {
-        ...other,
+        ...rest,
         draftId,
         authorId: userId,
         publishedAt: new Date(),
       },
-      update: other,
+      update: rest,
       conflictOn: ['draftId'],
     });
 

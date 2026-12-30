@@ -6,8 +6,13 @@ import type { RedisClientType } from 'redis';
 import type { PrismaClient } from '@growthlog/db';
 import type { S3Client } from '@aws-sdk/client-s3';
 import type { PurgeUnusedImagesJobData } from '../types.js';
+
 import { purgeAccounts } from '@growthlog/db/account';
-import { getStaleImages, deleteImage, getDraftImages } from '@growthlog/db/image';
+import {
+  getStaleImages,
+  deleteImage,
+  getDraftImages,
+} from '@growthlog/db/image';
 import { getHtml } from '@growthlog/db/post';
 
 const DAYS_ACCOUNT_IS_RECOVERABLE = 7;

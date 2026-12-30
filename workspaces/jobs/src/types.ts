@@ -43,3 +43,14 @@ export interface PurgeUnusedImagesJobData {
 export interface Cleaner {
   purgeUnusedImages(data: PurgeUnusedImagesJobData): Promise<void>;
 }
+
+export interface EmbeddingJobData {
+  postId: string;
+  title: string;
+  hook: string;
+  text: string;
+}
+
+export interface Embedder {
+  embed(data: EmbeddingJobData): Promise<void>;
+}

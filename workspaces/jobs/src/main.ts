@@ -3,6 +3,7 @@ import { opts } from './options.js';
 import { DeletionQueue } from './queues.js';
 import { DeletionWorker } from './workers/DeletionWorker.js';
 import { EmailWorker } from './workers/EmailWorker.js';
+import { EmbeddingWorker } from './workers/EmbeddingWorker.js';
 
 const deletionQueue = new DeletionQueue(runtime.redis);
 
@@ -48,6 +49,14 @@ const emailWorker = new EmailWorker(
 );
 
 await emailWorker.check();
+
+const embeddingWorker = new EmbeddingWorker(
+  runtime.log,
+  runtime.db,
+  runtime.redis,
+);
+
+await embeddingWorker.loadModel();
 
 async function shutdown() {
   await deletionWorker.close();

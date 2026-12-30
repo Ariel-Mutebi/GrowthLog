@@ -548,6 +548,9 @@ importers:
       '@growthlog/env':
         specifier: workspace:*
         version: link:../env
+      '@growthlog/model':
+        specifier: workspace:*
+        version: link:../model
       bullmq:
         specifier: ^6.9.0
         version: 6.9.0(pg@8.23.1)(redis@6.4.0)

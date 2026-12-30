@@ -19,7 +19,7 @@ import { createCode, slugify } from '../users/shared/helpers.js';
 import type { JSONContent } from '@tiptap/core';
 import type { Bytes } from '@growthlog/db/draft';
 import type { PrismaClient } from '@growthlog/db';
-import type { Cleaner } from '@growthlog/jobs';
+import type { Cleaner, Embedder } from '@growthlog/jobs';
 
 interface PrePublish {
   slug: string;
@@ -114,6 +114,7 @@ export class PublishService {
     private readonly db: PrismaClient,
     private readonly storage: string,
     private readonly cleaner: Cleaner,
+    private readonly embedder: Embedder,
   ) {}
 
   /**
@@ -139,10 +140,21 @@ export class PublishService {
     const post  = await publish(this.db, {
       ...data,
       html,
+      text,
       readingTime,
     });
 
-    await this.cleaner.purgeUnusedImages({ draftId, postId: post.id });
+    await this.cleaner.purgeUnusedImages({
+      draftId,
+      postId: post.id,
+    });
+
+    await this.embedder.embed({
+      postId: post.id,
+      title: data.title,
+      hook: data.hook,
+      text,
+    });
 
     return post.slug;
   }

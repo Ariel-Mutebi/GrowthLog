@@ -6,6 +6,8 @@ import type {
   Emailer,
   PurgeUnusedImagesJobData,
   EmailJobData,
+  Embedder,
+  EmbeddingJobData,
 } from './types.js';
 
 class Adapter extends Queue {
@@ -39,5 +41,15 @@ export class EmailQueue extends Adapter implements Emailer {
 
   async sendResetPassword(data: EmailJobData): Promise<void> {
     await this.add('send-reset-password', data, opts);
+  }
+}
+
+export class EmbeddingQueue extends Adapter implements Embedder {
+  constructor (redis: RedisClientType) {
+    super('embedding', redis);
+  }
+
+  async embed(data: EmbeddingJobData): Promise<void> {
+    await this.add('embed-post', data, opts);
   }
 }

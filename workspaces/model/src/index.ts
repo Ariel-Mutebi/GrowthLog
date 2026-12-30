@@ -5,14 +5,14 @@ import { loadEnv } from '@growthlog/env';
 const { MODEL_CACHE_DIR } = loadEnv(['MODEL_CACHE_DIR']);
 env.cacheDir = MODEL_CACHE_DIR;
 
-export const MODEL = 'Xenova/bge-small-en-v1.5';
+export const MODEL_VERSION = 'Xenova/bge-small-en-v1.5';
 const DIMENSIONS = 384;
 
 let extractor: Promise<FeatureExtractionPipeline> | undefined;
 
 /** Loads the model once per process. Call at startup to avoid a slow first request. */
 export function loadModel() {
-  extractor ??= pipeline('feature-extraction', MODEL, { dtype: 'q8' }).catch((error) => {
+  extractor ??= pipeline('feature-extraction', MODEL_VERSION, { dtype: 'q8' }).catch((error) => {
     extractor = undefined; // allow a retry
     throw error;
   });

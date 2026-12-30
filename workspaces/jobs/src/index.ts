@@ -1,2 +1,2 @@
-export type { Emailer, Cleaner } from './types.js';
-export { EmailQueue, DeletionQueue } from './queues.js';
+export type { Emailer, Cleaner, Embedder } from './types.js';
+export * from './queues.js';

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
+  "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
   "roots": {
     "Avatar": {
       "model": "Avatar",
@@ -1656,6 +1656,13 @@
                   "kind": "scalar"
                 }
               },
+              "text": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1818,6 +1825,9 @@
                 },
                 "slug": {
                   "column": "slug"
+                },
+                "text": {
+                  "column": "text"
                 },
                 "title": {
                   "column": "title"
@@ -3853,6 +3863,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "text": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -4311,7 +4326,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "47b15150c5349b9852b681845c3a0480ffa79776fe1aeab5f4dba86b8463a87c"
+    "storageHash": "e1f9ba020813116e49fa782fb0066e0fc9cf8ca7e03aed7ea0da8cbf11a2d2a2"
   },
   "execution": {
     "executionHash": "6fca792f53b27544862ac891218f0fa9f07425405c3bfdac1c7852817e4abbe9",
@@ -4522,6 +4537,8 @@
     "db.forNoKeyUpdate",
     "db.forShare",
     "db.forUpdate",
+    "db.fullJoin",
+    "db.indexNullsOrder",
     "db.insertOnConflictSkip",
     "db.insertOnConflictTarget",
     "db.insertOnConflictWithoutTarget",
@@ -4533,6 +4550,7 @@
     "db.lockSkipLocked",
     "db.outerReferencesInDerivedTables",
     "db.returning",
+    "db.rightJoin",
     "db.scalarList"
   ],
   "extensions": {
@@ -4548,6 +4566,32 @@
       "id": "pgvector",
       "kind": "extension",
       "targetId": "postgres",
+      "types": {
+        "aggregateDescriptors": [
+          {
+            "input": {
+              "codecId": "pg/vector@1",
+              "kind": "codec"
+            },
+            "nullable": true,
+            "operation": "avg",
+            "output": {
+              "kind": "self"
+            }
+          },
+          {
+            "input": {
+              "codecId": "pg/vector@1",
+              "kind": "codec"
+            },
+            "nullable": true,
+            "operation": "sum",
+            "output": {
+              "kind": "self"
+            }
+          }
+        ]
+      },
       "version": "0.0.1"
     }
   },

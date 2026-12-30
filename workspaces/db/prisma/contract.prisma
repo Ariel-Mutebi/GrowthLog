@@ -96,6 +96,7 @@ model Post {
   title        String
   hook         String
   html         String
+  text         String
   publishedAt  DateTime
   readingTime  Int
 
