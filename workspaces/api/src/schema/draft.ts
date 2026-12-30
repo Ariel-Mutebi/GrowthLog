@@ -1,9 +1,16 @@
 import type { FastifySchema } from 'fastify';
 import { Type } from '@sinclair/typebox';
-import { CUID, Identity, NullableString } from './shared/outputs.js';
+import { CUID, NullableString } from './shared/outputs.js';
 import { security } from './shared/constants.js';
 import { SerializableDate } from './shared/date.js';
-import { BadRequest, Forbidden, InternalServerError, NotFound, RateLimited, Unauthorised } from './shared/responses.js';
+import {
+  BadRequest,
+  Forbidden,
+  InternalServerError,
+  NotFound,
+  RateLimited,
+  Unauthorised,
+} from './shared/responses.js';
 import { Title } from './shared/inputs.js';
 
 const DraftIdentifier = Type.Object({
@@ -61,7 +68,9 @@ export const GetDraft = {
   description: 'Get your draft\'s id and title',
   tags,
   security,
-  params: Identity,
+  params: Type.Object({
+    draftId: CUID,
+  }),
   response: {
     200: DraftIdentifier,
     401: Unauthorised,
@@ -76,7 +85,9 @@ export const Rename = {
   description: 'Update your draft\'s title',
   tags,
   security,
-  params: Identity,
+  params: Type.Object({
+    draftId: CUID,
+  }),
   body: Type.Object({
     title: Title,
   }),
@@ -96,7 +107,9 @@ export const DeleteDraft = {
   description: 'Soft-delete your draft',
   tags,
   security,
-  params: Identity,
+  params: Type.Object({
+    draftId: CUID,
+  }),
   response: {
     204: Type.Null(),
     401: Unauthorised,
@@ -132,72 +145,12 @@ export const Restore = {
   description: 'Restore a soft-deleted draft',
   tags,
   security,
-  params: Identity,
-  response: {
-    204: Type.Null(),
-    401: Unauthorised,
-    429: RateLimited,
-    500: InternalServerError,
-  },
-} satisfies FastifySchema;
-
-const Role = Type.Union([
-  Type.Literal('READER'),
-  Type.Literal('COMMENTER'),
-  Type.Literal('EDITOR'),
-]);
-
-export const AddCollaborator = {
-  summary: 'Add collaborator',
-  description: 'Add a collaborator to a draft you authored',
-  tags,
-  security,
-  params: Identity,
-  body: Type.Object({
-    collaboratorId: CUID,
-    role: Role,
-  }),
-  response: {
-    204: Type.Null(),
-    401: Unauthorised,
-    403: Forbidden,
-    429: RateLimited,
-    500: InternalServerError,
-  },
-} satisfies FastifySchema;
-
-export const ChangeRole = {
-  summary: 'Change role',
-  description: 'Change a collaborator\'s role in a draft you authored',
-  tags,
-  security,
   params: Type.Object({
     draftId: CUID,
-    collaboratorId: CUID,
-  }),
-  body: Type.Object({
-    role: Role,
   }),
   response: {
     204: Type.Null(),
     401: Unauthorised,
-    403: Forbidden,
-    429: RateLimited,
-    500: InternalServerError,
-  },
-} satisfies FastifySchema;
-
-export const RemoveCollaborator = {
-  summary: 'Remove collaborator',
-  description: 'Revoke a collaborator\'s access to a draft you authored',
-  params: Type.Object({
-    draftId: CUID,
-    collaboratorId: CUID,
-  }),
-  response: {
-    204: Type.Null(),
-    401: Unauthorised,
-    403: Forbidden,
     429: RateLimited,
     500: InternalServerError,
   },

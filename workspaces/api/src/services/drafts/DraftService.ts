@@ -11,12 +11,6 @@ import {
   type AccessCheckData,
   type RenameData,
 } from '@growthlog/db/draft';
-import {
-  addCollaborator,
-  changeRole,
-  removeCollaborator,
-  type CollaboratorData,
-} from '@growthlog/db/draftCollaborator';
 
 interface GetDraftData {
   userId: string;
@@ -60,17 +54,5 @@ export class DraftService {
 
   public async restore(data: AccessCheckData) {
     await restore(this.db, data);
-  }
-
-  public async addCollaborator(data: CollaboratorData) {
-    await addCollaborator(this.db, data);
-  }
-
-  public async changeRole(data: CollaboratorData) {
-    await changeRole(this.db, data);
-  }
-
-  public async removeCollaborator(data: Omit<CollaboratorData, 'role'>) {
-    await removeCollaborator(this.db, data);
   }
 }
