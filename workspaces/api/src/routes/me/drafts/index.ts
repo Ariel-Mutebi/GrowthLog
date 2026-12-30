@@ -1,7 +1,18 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { assertIsLoggedIn } from '@/auth/preHandler.js';
 import { DraftService } from '@/services/drafts/DraftService.js';
-import { CreateDraft, DeleteDraft, GetDeleted, GetDraft, GetDrafts, Rename, Restore } from '@/schema/draft.js';
+import {
+  AddCollaborator,
+  ChangeRole,
+  CreateDraft,
+  DeleteDraft,
+  GetDeleted,
+  GetDraft,
+  GetDrafts,
+  RemoveCollaborator,
+  Rename,
+  Restore,
+} from '@/schema/draft.js';
 import { NotFound, Unauthorised } from '@growthlog/db';
 import type { Static } from '@sinclair/typebox';
 import type { Forbidden, NotFound as NotFoundResponse } from '@/schema/shared/responses.js';
@@ -88,6 +99,50 @@ const router: FastifyPluginAsyncTypebox = async (app) => {
     await service.restore({
       userId: req.user.id,
       draftId: req.params.id,
+    });
+
+    return res.code(204).send(null);
+  });
+
+  app.post('/:id/collaborators', {
+    schema: AddCollaborator,
+  }, async (req, res) => {
+    assertIsLoggedIn(req);
+
+    await service.addCollaborator({
+      userId: req.user.id,
+      draftId: req.params.id,
+      collaboratorId: req.body.collaboratorId,
+      role: req.body.role,
+    });
+
+    return res.code(204).send(null);
+  });
+
+  app.patch('/:draftId/collaborators/:collaboratorId', {
+    schema: ChangeRole,
+  }, async (req, res) => {
+    assertIsLoggedIn(req);
+
+    await service.changeRole({
+      userId: req.user.id,
+      draftId: req.params.draftId,
+      collaboratorId: req.params.collaboratorId,
+      role: req.body.role,
+    });
+
+    return res.code(204).send(null);
+  });
+
+  app.delete('/:draftId/collaborators/:collaboratorId', {
+    schema: RemoveCollaborator,
+  }, async (req, res) => {
+    assertIsLoggedIn(req);
+
+    await service.removeCollaborator({
+      userId: req.user.id,
+      draftId: req.params.draftId,
+      collaboratorId: req.params.collaboratorId,
     });
 
     return res.code(204).send(null);

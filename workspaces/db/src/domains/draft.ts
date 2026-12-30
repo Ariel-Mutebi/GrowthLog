@@ -59,7 +59,7 @@ export interface AccessCheckData {
   draftId: string;
 }
 
-type AccessLevel = 'AUTHOR' | 'EDITOR' | 'COMMENTER' | 'READER';
+export type AccessLevel = 'AUTHOR' | 'EDITOR' | 'COMMENTER' | 'READER';
 
 /** Get a user's access level on a draft */
 export async function getAccess(db: PrismaClient, data: AccessCheckData, notDeleted = true): Promise<AccessLevel> {
