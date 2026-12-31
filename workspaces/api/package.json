@@ -27,6 +27,7 @@
     "@growthlog/db": "workspace:*",
     "@growthlog/env": "workspace:*",
     "@growthlog/jobs": "workspace:*",
+    "@growthlog/model": "workspace:*",
     "@hocuspocus/transformer": "^4.11.0",
     "@sinclair/typebox": "^0.34.52",
     "@tiptap/core": "^3.35.3",

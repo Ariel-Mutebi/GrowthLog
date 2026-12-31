@@ -20,13 +20,19 @@ interface PreviewData extends ListedPost {
   author: Author;
 }
 
+const card = (db: PrismaClient) =>
+  db.orm.public.Post.fragment((post) => (
+    post
+      .where((post) => post.author.some((author) => author.deletedAt.isNull()))
+      .select('id', 'slug', 'title', 'hook', 'readingTime', 'publishedAt')
+      .include('author', (author) => author.select('id', 'forename', 'surname'))
+      .include('cover', (cover) => cover.include('image', (image) => image.select('key')))
+  ));
+
 /** Get cards for the most recently published posts. */
 export async function latest(db: PrismaClient, limit: number): Promise<PreviewData[]> {
   const rows = await db.orm.public.Post
-    .where((post) => post.publishedAt.isNotNull())
-    .select('id', 'slug', 'title', 'hook', 'readingTime', 'publishedAt')
-    .include('author', (author) => author.select('id', 'forename', 'surname'))
-    .include('cover', (cover) => cover.include('image', (image) => image.select('key')))
+    .with(card(db))
     .orderBy([(post) => post.publishedAt.desc(), (post) => post.id.desc()])
     .limit(limit)
     .all();
@@ -36,6 +42,23 @@ export async function latest(db: PrismaClient, limit: number): Promise<PreviewDa
     author: author!,
     coverKey: cover?.image?.key,
   })).filter((data) => data !== null);
+}
+
+/** Get a card for a particular post. Useful for showing search results. */
+export async function getCard(db: PrismaClient, id: string): Promise<PreviewData> {
+  const post = await db.orm.public.Post
+    .with(card(db))
+    .where({ id })
+    .first();
+
+  if (!post) throw new NotFound();
+  const { author, cover, ...rest } = post;
+
+  return {
+    ...rest,
+    author: author!,
+    coverKey: cover?.image?.key,
+  };
 }
 
 interface ReadData {

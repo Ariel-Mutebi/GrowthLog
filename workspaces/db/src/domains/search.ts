@@ -99,8 +99,6 @@ interface SearchData {
 interface SearchResult {
   id: string;
   passage: string;
-  startOffset: number;
-  endOffset: number;
 }
 
 const CHUNKS_PER_POST = 5;
@@ -116,8 +114,6 @@ export async function searchPosts(db: PrismaClient, data: SearchData): Promise<S
     .select((f) => ({
       id: f.c.postId,
       passage: f.c.text,
-      startOffset: f.c.startOffset,
-      endOffset: f.c.endOffset,
     }))
     .where((f, fns) =>
       fns.and(
