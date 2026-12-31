@@ -30,7 +30,7 @@ const router: FastifyPluginAsyncTypebox = async (app) => {
 
     const drafts = await service.getDrafts({
       userId: req.user.id,
-      ...(req.query.state && { state: req.query.state }),
+      state: req.query.state,
     });
 
     return res.code(200).send(drafts);

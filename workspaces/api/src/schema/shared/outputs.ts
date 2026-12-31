@@ -13,3 +13,6 @@ export const NullableString = Type.Union([
   Type.String(),
   Type.Null(),
 ]);
+
+// TODO: give an appropriate regex
+export const Slug = Type.String();

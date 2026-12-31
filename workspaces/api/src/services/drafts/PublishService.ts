@@ -121,7 +121,7 @@ export class PublishService {
    * Generate HTML from the draft's ydoc, publish the draft,
    * queue the relevant background jobs, and return the slug.
   */
-  public async publish(data: PublishData): Promise<string> {
+  public async publish(data: PublishData): Promise<{ slug: string }> {
     const { userId, draftId } = data;
 
     const access = await getAccess(this.db, { userId, draftId });
@@ -156,7 +156,7 @@ export class PublishService {
       text,
     });
 
-    return post.slug;
+    return { slug: post.slug };
   }
 
   /** Get sensible defaults for publishing a draft. */

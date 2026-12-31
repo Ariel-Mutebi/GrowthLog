@@ -14,7 +14,7 @@ import {
 
 interface GetDraftData {
   userId: string;
-  state?: DraftState;
+  state: DraftState | undefined;
 }
 
 export class DraftService {
