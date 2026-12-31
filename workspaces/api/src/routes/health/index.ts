@@ -3,13 +3,13 @@ import type { FastifyPluginAsync } from 'fastify';
 const report = (isHealthy: boolean) => isHealthy ? 'ok' : 'unavailable';
 
 const router: FastifyPluginAsync = async (app) => {
-  app.get('/live', async (_req, res) => {
-    return res.code(200).send({ status: 'ok' });
-  });
-
-  app.get('/ready', async (_req, res) => {
+  app.get('/', async (_req, res) => {
     const checks = await Promise.allSettled([
-      app.prisma.$queryRaw`SELECT 1`,
+      app.prisma.query(
+        app.prisma.raw.sql`SELECT 1 AS value`
+          .returnsRow({ value: 'pg/int4@1' })
+          .build(),
+      ),
       app.redis.ping(),
     ]);
 
