@@ -56,7 +56,7 @@ const Commenter = Type.Object({
   id: CUID,
   forename: NameInput,
   surname: NameInput,
-  avatarKey: Type.Union([Type.String(), Type.Undefined()]),
+  avatarKey: Type.Optional(Type.String()),
 });
 
 const Comment = Type.Object({

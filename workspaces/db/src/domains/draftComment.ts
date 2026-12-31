@@ -69,7 +69,7 @@ interface Commenter {
   id: string;
   forename: string;
   surname: string;
-  avatarKey: string | undefined;
+  avatarKey?: string;
 }
 
 interface Comment {
@@ -129,7 +129,7 @@ export async function listThreads(db: PrismaClient, data: AccessCheckData): Prom
           id: commenter!.id,
           forename: commenter!.forename,
           surname: commenter!.surname,
-          avatarKey: commenter!.avatar?.image?.key,
+          ...(commenter!.avatar?.image?.key && { avatarKey: commenter!.avatar?.image?.key }),
         },
       })),
     }));
@@ -159,7 +159,7 @@ export async function getThread(db: PrismaClient, data: RequireThreadData): Prom
         id: commenter!.id,
         forename: commenter!.forename,
         surname: commenter!.surname,
-        avatarKey: commenter!.avatar?.image?.key,
+        ...(commenter!.avatar?.image?.key && { avatarKey: commenter!.avatar?.image?.key }),
       },
     })),
   };

@@ -13,7 +13,7 @@ export const ListedPost = Type.Object({
   hook: Hook,
   publishedAt: SerializableDate,
   readingTime: Type.Integer(),
-  coverKey: Type.Union([Type.String(), Type.Undefined()]),
+  coverKey: Type.Optional(Type.String()),
 });
 
 export const Author = Type.Object({

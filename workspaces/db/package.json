@@ -13,7 +13,7 @@
   "devDependencies": {
     "@growthlog/env": "workspace:*",
     "prisma": "^8.0.1",
-    "typescript": "^7.1.2"
+    "typescript": "^6.0.3"
   },
   "dependencies": {
     "@prisma/orm-extension-pgvector": "^8.0.1",

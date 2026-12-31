@@ -43,7 +43,7 @@ interface Profile {
   id: string;
   forename: string;
   surname: string;
-  avatarKey: string | undefined;
+  avatarKey?: string;
   bio: string | null;
   posts: ListedPost[];
 }
@@ -67,10 +67,10 @@ export async function getProfile(db: PrismaClient, username: string): Promise<Pr
 
   return {
     ...user,
-    avatarKey: avatar?.image?.key,
+    ...(avatar?.image?.key && { avatarKey: avatar?.image?.key }),
     posts: posts.map(({ cover, ...rest }) => ({
       ...rest,
-      coverKey: cover?.image?.key,
+      ...(cover?.image?.key && { coverKey: cover?.image?.key }),
     })),
   };
 }

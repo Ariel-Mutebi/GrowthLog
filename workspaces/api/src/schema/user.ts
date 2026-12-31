@@ -53,7 +53,7 @@ const Profile = Type.Object({
   surname: NameInput,
   posts: Type.Array(ListedPost),
   bio: Type.Union([Type.String(), Type.Null()]),
-  avatarKey: Type.Union([Type.String(), Type.Undefined()]),
+  avatarKey: Type.Optional(Type.String()),
 });
 
 export const GetProfile = {

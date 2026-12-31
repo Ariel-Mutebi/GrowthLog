@@ -7,7 +7,7 @@ export interface ListedPost {
   hook: string;
   publishedAt: Date;
   readingTime: number;
-  coverKey: string | undefined;
+  coverKey?: string;
 }
 
 export interface Author {
@@ -41,7 +41,7 @@ export async function latest(db: PrismaClient, limit: number): Promise<PreviewDa
   return rows.map(({ author, cover, ...rest }) => ({
     ...rest,
     author: author!,
-    coverKey: cover?.image?.key,
+    ...(cover?.image?.key && { coverKey: cover?.image?.key }),
   })).filter((data) => data !== null);
 }
 
@@ -58,7 +58,7 @@ export async function getCard(db: PrismaClient, id: string): Promise<PreviewData
   return {
     ...rest,
     author: author!,
-    coverKey: cover?.image?.key,
+    ...(cover?.image?.key && { coverKey: cover?.image?.key }),
   };
 }
 

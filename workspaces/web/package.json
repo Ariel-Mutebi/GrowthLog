@@ -40,7 +40,6 @@
     "svelte": "^5.63.0",
     "svelte-sonner": "^1.2.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.1.2",
     "yjs": "^13.6.33",
     "zod": "^4.6.7",
     "zxcvbn-ts": "^2.4.0"
@@ -49,6 +48,7 @@
     "@types/nprogress": "^0.2.3",
     "shadcn-svelte": "^1.8.2",
     "tailwind-variants": "^4.1.0",
-    "tw-animate-css": "^1.5.0"
+    "tw-animate-css": "^1.5.0",
+    "typescript": "^6.0.3"
   }
 }

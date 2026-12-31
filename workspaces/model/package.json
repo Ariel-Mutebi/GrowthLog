@@ -8,10 +8,10 @@
     "build": "tsc"
   },
   "dependencies": {
-    "@huggingface/transformers": "^4.3.2",
-    "@growthlog/env": "workspace:*"
+    "@growthlog/env": "workspace:*",
+    "@huggingface/transformers": "^4.3.2"
   },
   "devDependencies": {
-    "typescript": "^7.1.2"
+    "typescript": "^6.0.3"
   }
 }
