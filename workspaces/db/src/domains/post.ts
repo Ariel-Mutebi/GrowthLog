@@ -1,6 +1,5 @@
 import type { PrismaClient } from '../types.js';
 import { NotFound } from '../errors.js';
-import type { CollectionRowOf } from '@prisma/orm-postgres/orm-client';
 
 export interface ListedPost {
   slug: string;
@@ -21,46 +20,22 @@ interface PreviewData extends ListedPost {
   author: Author;
 }
 
-/** The fields and relations a post card needs. */
-const card = (db: PrismaClient) =>
-  db.orm.public.Post.fragment((posts) =>
-    posts
-      .select('id', 'slug', 'title', 'hook', 'readingTime', 'publishedAt')
-      .include('author', (author) => author.select('id', 'forename', 'surname'))
-      .include('cover', (cover) => cover.include('image', (image) => image.select('key'))),
-  );
-
-type CardRow = CollectionRowOf<ReturnType<ReturnType<typeof card>>>;
-
-/** Shape a row into card data, or null if it's missing an author or cover. */
-function toPreview({ author, cover, ...rest }: CardRow): PreviewData | null {
-  if (!author) return null;
-  return { ...rest, author, coverKey: cover?.image?.key };
-}
-
-/** Get data to show on a post's card. */
-export async function preview(db: PrismaClient, id: string): Promise<PreviewData> {
-  const row = await db.orm.public.Post
-    .where({ id })
-    .with(card(db))
-    .first();
-
-  const data = row && toPreview(row);
-  if (!data) throw new NotFound();
-
-  return data;
-}
-
 /** Get cards for the most recently published posts. */
-export async function latest(db: PrismaClient, limit = 20): Promise<PreviewData[]> {
+export async function latest(db: PrismaClient, limit: number): Promise<PreviewData[]> {
   const rows = await db.orm.public.Post
     .where((post) => post.publishedAt.isNotNull())
+    .select('id', 'slug', 'title', 'hook', 'readingTime', 'publishedAt')
+    .include('author', (author) => author.select('id', 'forename', 'surname'))
+    .include('cover', (cover) => cover.include('image', (image) => image.select('key')))
     .orderBy([(post) => post.publishedAt.desc(), (post) => post.id.desc()])
     .limit(limit)
-    .with(card(db))
     .all();
 
-  return rows.map(toPreview).filter((data) => data !== null);
+  return rows.map(({ author, cover, ...rest }) => ({
+    ...rest,
+    author: author!,
+    coverKey: cover?.image?.key,
+  })).filter((data) => data !== null);
 }
 
 interface ReadData {

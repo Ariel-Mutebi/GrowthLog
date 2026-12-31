@@ -1,21 +1,21 @@
-import { GetFeed, ReadPost } from './schema.js';
-import { ReadService } from '@/services/posts/ReadService.js';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import { PostService } from '@/services/posts/PostService.js';
+import { GetFeed, ReadPost } from '@/schema/post.js';
 
 const router: FastifyPluginAsyncTypebox = async (app) => {
-  const service = new ReadService(app.prisma);
+  const service = new PostService(app.prisma);
 
   app.get('/', {
     schema: GetFeed,
-  }, async (req, res) => {
-    const feed = await service.getFeed(req.user?.id);
+  }, async (_req, res) => {
+    const feed = await service.getFeed();
     return res.status(200).send(feed);
   });
 
   app.get('/:slug', {
     schema: ReadPost,
   }, async (req, res) => {
-    const data = await service.read(req.params.slug, req.user?.id);
+    const data = await service.readPost(req.params.slug);
     return res.status(200).send(data);
   });
 };

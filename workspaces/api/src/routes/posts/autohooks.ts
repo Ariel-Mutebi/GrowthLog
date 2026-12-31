@@ -1,12 +1,12 @@
 import fp from 'fastify-plugin';
-import { PostNotFoundError } from '@/services/posts/shared/errors.js';
+import { NotFound } from '@growthlog/db';
 
 export default fp(async (app) => {
   app.setErrorHandler((error, _req, res) => {
-    if (error instanceof PostNotFoundError) {
+    if (error instanceof NotFound) {
       return res.status(404).send({
         error: 'NotFound',
-        message: 'This post could not be found. Maybe the author unpublished or deleted it.',
+        message: 'This post could not be found.',
       });
     }
 

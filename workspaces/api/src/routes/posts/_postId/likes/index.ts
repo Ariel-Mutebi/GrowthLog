@@ -1,18 +1,22 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { LikeService } from '@/services/posts/LikeService.js';
-import { isLoggedIn, assertIsLoggedIn } from '@/auth/preHandler.js';
-import { LikePost, UnlikePost } from './schema.js';
+import { LikePost, UnlikePost } from '@/schema/like.js';
+import { assertIsLoggedIn, isLoggedIn } from '@/auth/preHandler.js';
 
 const router: FastifyPluginAsyncTypebox = async (app) => {
-  const service = new LikeService(app.prisma);
-  
   app.addHook('preHandler', isLoggedIn);
+  const service = new LikeService(app.prisma);
 
   app.put('/', {
     schema: LikePost,
   }, async (req, res) => {
     assertIsLoggedIn(req);
-    await service.like(req.params.postId, req.user.id);
+    
+    await service.like({
+      userId: req.user.id,
+      postId: req.params.postId,
+    });
+
     return res.code(204).send(null);
   });
 
@@ -20,7 +24,12 @@ const router: FastifyPluginAsyncTypebox = async (app) => {
     schema: UnlikePost,
   }, async (req, res) => {
     assertIsLoggedIn(req);
-    await service.unlike(req.params.postId, req.user.id);
+
+    await service.unlike({
+      userId: req.user.id,
+      postId: req.params.postId,
+    });
+
     return res.code(204).send(null);
   });
 };
