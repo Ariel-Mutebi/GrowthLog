@@ -10,10 +10,11 @@ export interface ListedPost {
   coverKey: string | undefined;
 }
 
-interface Author {
+export interface Author {
   id: string;
   forename: string;
   surname: string;
+  username: string;
 }
 
 interface PreviewData extends ListedPost {
@@ -25,7 +26,7 @@ const card = (db: PrismaClient) =>
     post
       .where((post) => post.author.some((author) => author.deletedAt.isNull()))
       .select('id', 'slug', 'title', 'hook', 'readingTime', 'publishedAt')
-      .include('author', (author) => author.select('id', 'forename', 'surname'))
+      .include('author', (author) => author.select('id', 'forename', 'surname', 'username'))
       .include('cover', (cover) => cover.include('image', (image) => image.select('key')))
   ));
 
@@ -77,7 +78,7 @@ export async function read(db: PrismaClient, slug: string): Promise<ReadData> {
   const post = await db.orm.public.Post
     .where({ slug })
     .select('id', 'title', 'html', 'publishedAt', 'readingTime')
-    .include('author', (author) => author.select('id', 'forename', 'surname'))
+    .include('author', (author) => author.select('id', 'forename', 'surname', 'username'))
     .include('likes', (likes) => likes.count())
     .include('comments', (comments) => comments.count())
     .first();

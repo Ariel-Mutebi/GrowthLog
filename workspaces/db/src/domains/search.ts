@@ -1,17 +1,10 @@
 import type { PrismaClient } from '../types.js';
 import { and, or } from '@prisma/orm-postgres/orm-client';
+import type { Author } from './post.js';
 
 interface AuthorSearch {
   term: string;
   limit: number;
-}
-
-interface AuthorResult {
-  id: string;
-  username: string;
-  forename: string;
-  surname: string;
-  bio: string | null;
 }
 
 const MAX_WORDS = 5;
@@ -22,7 +15,7 @@ function containsPattern(word: string): string {
 }
 
 /** Find authors based on keyword search. */
-export async function authorSearch(db: PrismaClient, data: AuthorSearch): Promise<AuthorResult[]> {
+export async function authorSearch(db: PrismaClient, data: AuthorSearch): Promise<Author[]> {
   const words = data.term.trim().split(/\s+/).filter(Boolean).slice(0, MAX_WORDS);
 
   if (words.length === 0) {
@@ -40,7 +33,6 @@ export async function authorSearch(db: PrismaClient, data: AuthorSearch): Promis
             u.username.ilike(pattern),
             u.forename.ilike(pattern),
             u.surname.ilike(pattern),
-            u.bio.ilike(pattern),
           ),
         ),
       ),

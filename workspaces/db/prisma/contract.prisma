@@ -43,7 +43,6 @@ model User {
   @@index(expression: sql`"username" gin_trgm_ops`, type: "gin", name: "user_username_trgm")
   @@index(expression: sql`"forename" gin_trgm_ops`, type: "gin", name: "user_forename_trgm")
   @@index(expression: sql`"surname" gin_trgm_ops`, type: "gin", name: "user_surname_trgm")
-  @@index(expression: sql`"bio" gin_trgm_ops`, type: "gin", name: "user_bio_trgm")
 }
 
 model EmailVerification {

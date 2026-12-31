@@ -1,7 +1,7 @@
 import type { FastifySchema } from 'fastify';
 import { Type } from '@sinclair/typebox';
 import { CUID, Slug } from './shared/outputs.js';
-import { Hook, NameInput, Title } from './shared/inputs.js';
+import { Hook, NameInput, Title, Username } from './shared/inputs.js';
 import { SerializableDate } from './shared/date.js';
 import { InternalServerError, NotFound, RateLimited } from './shared/responses.js';
 
@@ -16,13 +16,14 @@ export const ListedPost = Type.Object({
   coverKey: Type.Union([Type.String(), Type.Undefined()]),
 });
 
-const Author = Type.Object({
+export const Author = Type.Object({
   id: CUID,
   forename: NameInput,
   surname: NameInput,
+  username: Username,
 });
 
-const PreviewData = Type.Union([
+export const PreviewData = Type.Union([
   ListedPost,
   Type.Object({ author: Author }),
 ]);
