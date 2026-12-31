@@ -17,7 +17,7 @@ export async function unlikePost(db: PrismaClient, data: LikeData): Promise<void
   await db.orm.public.Like.where(data).deleteFirst();
 }
 
-interface FollowData {
+export interface FollowData {
   followerId: string;
   followingId: string;
 }

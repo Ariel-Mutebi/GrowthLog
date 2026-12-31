@@ -52,13 +52,3 @@ export const Gone = Type.Object({
   error: Type.Literal('Gone'),
   message: Type.String(),
 });
-
-export const generalErrorResponses = {
-  429: RateLimited,
-  500: InternalServerError,
-};
-
-export const meErrorResponses = {
-  ...generalErrorResponses,
-  401: Unauthorised,
-};

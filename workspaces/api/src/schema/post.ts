@@ -7,13 +7,13 @@ import { InternalServerError, NotFound, RateLimited } from './shared/responses.j
 
 const tags = ['Posts'];
 
-const ListedPost = Type.Object({
+export const ListedPost = Type.Object({
   slug: Slug,
   title: Title,
   hook: Hook,
   publishedAt: SerializableDate,
   readingTime: Type.Integer(),
-  coverKey: Type.Optional(Type.String()),
+  coverKey: Type.Union([Type.String(), Type.Undefined()]),
 });
 
 const Author = Type.Object({
