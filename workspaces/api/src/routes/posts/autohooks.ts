@@ -6,7 +6,7 @@ export default fp(async (app) => {
     if (error instanceof NotFound) {
       return res.status(404).send({
         error: 'NotFound',
-        message: 'This post could not be found.',
+        message: 'This post or comment could not be found.',
       });
     }
 

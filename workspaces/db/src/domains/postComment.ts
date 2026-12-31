@@ -52,13 +52,13 @@ export async function reply(db: PrismaClient, data: CreateReplyData): Promise<Co
     .create(data);
 }
 
-interface CommentAndReplyCount extends CommentData {
+interface CommentWithCountData extends CommentData {
   likes: number;
   replies: number;
 }
 
 /** Get comments of a post. */
-export async function getComments(db: PrismaClient, postId: string): Promise<CommentAndReplyCount[]> {
+export async function getComments(db: PrismaClient, postId: string): Promise<CommentWithCountData[]> {
   return await db.orm.public.Comment
     .where({ postId })
     .select(...COMMENT_FIELDS)
