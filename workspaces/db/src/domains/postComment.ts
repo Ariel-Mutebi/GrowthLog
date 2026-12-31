@@ -1,7 +1,7 @@
 import type { PrismaClient } from '../types.js';
 import { NotFound } from '../errors.js';
 
-interface CreateCommentData {
+export interface CreateCommentData {
   text: string;
   postId: string;
   commenterId: string;
@@ -29,7 +29,7 @@ export async function comment(db: PrismaClient, data: CreateCommentData): Promis
     .create(data);
 }
 
-interface CreateReplyData extends CreateCommentData {
+export interface CreateReplyData extends CreateCommentData {
   parentId: string;
 }
 
@@ -75,7 +75,7 @@ export async function getReplies(db: PrismaClient, parentId: string): Promise<Co
     .all();
 }
 
-interface LikeData {
+export interface LikeData {
   userId: string;
   commentId: string;
 }
@@ -90,19 +90,21 @@ export async function unlikeComment(db: PrismaClient, data: LikeData): Promise<v
   await db.orm.public.CommentLike.where(data).deleteFirst();
 }
 
-interface EditData {
+export interface EditData {
   text: string;
   userId: string;
+  postId: string;
   commentId: string;
 }
 
 /** Edit your own comment/reply */
 export async function editComment(db: PrismaClient, data: EditData): Promise<void> {
-  const { text, userId, commentId } = data;
+  const { text, userId, postId, commentId } = data;
 
   const comment = await db.orm.public.Comment
     .where({
       id: commentId,
+      postId,
       commenterId: userId,
     })
     .updateFirst({ text });
@@ -110,9 +112,10 @@ export async function editComment(db: PrismaClient, data: EditData): Promise<voi
   if (!comment) throw new NotFound();
 }
 
-interface DeleteCommentData {
-  commenterId: string;
+export interface DeleteCommentData {
+  postId: string;
   commentId: string;
+  commenterId: string;
 }
 
 /** Delete your own comment/reply. */

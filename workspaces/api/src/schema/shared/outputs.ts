@@ -14,5 +14,6 @@ export const NullableString = Type.Union([
   Type.Null(),
 ]);
 
-// TODO: give an appropriate regex
-export const Slug = Type.String();
+export const Slug = Type.String({
+  pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$',
+});

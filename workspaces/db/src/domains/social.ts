@@ -2,7 +2,7 @@ import { withConflicts, UniqueConflictError, NotFound } from '../errors.js';
 import type { PrismaClient } from '../types.js';
 import type { ListedPost } from './post.js';
 
-interface LikeData {
+export interface LikeData {
   userId: string;
   postId: string;
 }
