@@ -1,6 +1,6 @@
 import fp from 'fastify-plugin';
 import session from '@fastify/session';
-import { RedisStore } from 'connect-redis';
+import { AtomicRedisStore } from '@/utils/AtomicRedisStore.js';
 
 export const sessionPlugin = fp(async (app) => {
   const isProd = app.config.NODE_ENV === 'production';
@@ -8,7 +8,7 @@ export const sessionPlugin = fp(async (app) => {
   app.register(session, {
     secret: app.config.SESSION_SECRET,
     saveUninitialized: false,
-    store: new RedisStore({
+    store: new AtomicRedisStore({
       client: app.redis,
       prefix: app.config.REDIS_KEY_PREFIX ?? '',
     }),

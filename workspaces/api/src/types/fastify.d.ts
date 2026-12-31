@@ -17,7 +17,6 @@ declare module 'fastify' {
   }
   interface PassportUser {
     id: string;
-    email: string;
     issuedAt: number; // when the session was issued (ms since epoch)
   }
 }
